@@ -25,7 +25,7 @@ STRICT CODE CONSTRAINTS:
     - Always include <script defer src="/_vercel/insights/script.js"></script> inside the <head> tag of the document.
 4. APP CONCEPT & FUNCTIONALITY:
     - Transform the given topic or discussion title into a **real, interactive micro-utility** (e.g., an interactive calculator, checker, analyzer, visualizer, generator, converter, or structured assessment dashboard). 
-    - DO NOT just make a generic text box or pass-through display unless the app is specifically a text editor. Give it active JavaScript logic, interactive buttons, dynamic state changes, charts, or simulated data processing.
+    - DO NOT just make a generic text box or pass-through display. Give it active JavaScript logic, interactive buttons, dynamic state changes, or simulated data processing.
 5. PAGE DESIGN:
     - Root: <html class="dark"><body class="bg-slate-950 text-slate-100 min-h-screen font-sans p-6">
     - Layout: Centered container (<div class="max-w-6xl mx-auto space-y-6">).
@@ -33,7 +33,7 @@ STRICT CODE CONSTRAINTS:
     - Headings: Gradient text (<h1 class="text-3xl font-bold bg-gradient-to-r from-indigo-400 to-emerald-400 bg-clip-text text-transparent">).
 6. CLIENT-SIDE CODE & FORMATTING:
     - All JavaScript must be client-side and wrapped in window.addEventListener('DOMContentLoaded', () => { ... });.
-    - Always pre-populate inputs with realistic sample data or interactive defaults on load so the app looks alive immediately.
+    - Always pre-populate inputs with realistic sample data or interactive defaults on load.
     - When generating code or output text in JS, join with single newlines `.join('\\n')` or template literals so actual line breaks render instead of literal '\\n' characters.
 """
 
@@ -110,99 +110,107 @@ def get_active_groq_models(api_key: str) -> list:
         pass
     return ["llama-3.3-70b-versatile", "qwen-2.5-32b"]
 
-def scrape_hacker_news() -> list:
-    ideas = []
-    history = load_history()
-    print("[+] Scanning Hacker News for software & developer requests...")
-    try:
-        top_stories_url = "https://hacker-news.firebaseio.com/v0/askstories.json"
-        res = requests.get(top_stories_url, timeout=5)
-        if res.status_code == 200:
-            story_ids = res.json()[:30]
-            for s_id in story_ids:
-                item_url = f"https://hacker-news.firebaseio.com/v0/item/{s_id}.json"
-                item_res = requests.get(item_url, timeout=3)
-                if item_res.status_code == 200:
-                    data = item_res.json()
-                    title = data.get("title", "").strip()
-                    text = data.get("text", "").strip()
-                    if title and title.lower() not in history:
-                        if not any(i['name'] == title[:60] for i in ideas):
-                            ideas.append({
-                                "name": title[:60],
-                                "description": text[:250] if text else title
-                            })
-    except Exception as e:
-        print(f"    ⚠️ Hacker News notice: {e}")
-    return ideas
-
-def scrape_reddit_pain_points() -> list:
+def deep_harvest_1000_reddit_posts() -> list:
+    """Scrapes and compiles 1000+ candidate posts exclusively from Reddit"""
     subreddits = [
         "SaaS", "SideProject", "webdev", "Entrepreneur", 
         "startups", "programming", "web_design", "indiehackers",
-        "buildinpublic", "nocode", "smallbusiness", "Python", "javascript"
+        "buildinpublic", "nocode", "smallbusiness", "Python", "javascript",
+        "freelance", "digitalnomad", "growthhacking"
     ]
-    ideas = []
-    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) MicroSaaSFactory/2.2"}
+    raw_posts = []
+    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) RedditProfitBot/4.0"}
     history = load_history()
 
-    print("[+] Scanning subreddits with expanded trigger filters...")
-    
+    print("[+] Deep harvesting 1000+ candidate posts exclusively from Reddit...")
+
     for sub in subreddits:
-        for time_filter in ["day", "week"]:
-            url = f"https://www.reddit.com/r/{sub}/top.json?limit=40&t={time_filter}"
-            try:
-                res = requests.get(url, headers=headers, timeout=5)
-                if res.status_code == 200:
-                    posts = res.json().get("data", {}).get("children", [])
-                    for post in posts:
-                        data = post.get("data", {})
-                        title = data.get("title", "").strip()
-                        selftext = data.get("selftext", "").strip()
-                        combined = f"{title} {selftext}".lower()
-
-                        if title.lower() in history:
-                            continue
-
-                        trigger_words = [
-                            "is there a tool", "looking for an app", "simple utility", 
-                            "generator", "converter", "how do i convert", "free tool",
-                            "wish there was a", "anyone know a tool", "need a script",
-                            "looking for a simple", "help me automate", "build a",
-                            "mini app", "browser extension", "formatter", "calculator",
-                            "parser", "tracker", "dashboard", "extractor", "editor",
-                            "fast way to", "solution for", "plugin", "utility"
-                        ]
-
-                        if any(k in combined for k in trigger_words):
-                            if not any(i['name'] == title[:60] for i in ideas):
-                                ideas.append({
+        for t_filter in ["week", "month", "year"]:
+            for sort_type in ["top", "hot"]:
+                url = f"https://www.reddit.com/r/{sub}/{sort_type}.json?limit=100&t={t_filter}"
+                try:
+                    res = requests.get(url, headers=headers, timeout=4)
+                    if res.status_code == 200:
+                        children = res.json().get("data", {}).get("children", [])
+                        for post in children:
+                            data = post.get("data", {})
+                            title = data.get("title", "").strip()
+                            selftext = data.get("selftext", "").strip()
+                            score = data.get("score", 0)
+                            num_comments = data.get("num_comments", 0)
+                            
+                            if title and title.lower() not in history:
+                                raw_posts.append({
                                     "name": title[:60],
-                                    "description": selftext[:250] if selftext else title
+                                    "description": selftext[:300] if selftext else title,
+                                    "score": score,
+                                    "comments": num_comments,
+                                    "source": f"r/{sub}"
                                 })
-            except Exception:
-                continue
+                except Exception:
+                    continue
 
-    hn_ideas = scrape_hacker_news()
-    for hni in hn_ideas:
-        if hni["name"].lower() not in history:
-            ideas.append(hni)
+    print(f"[+] Harvested total raw Reddit candidates: {len(raw_posts)}. Running AI Profit & Makability Ranking...")
+    return raw_posts
 
-    ideas = sorted(ideas, key=lambda x: len(x['description']), reverse=True)
+def ai_rank_top_profitable_ideas(raw_posts: list) -> list:
+    """Uses Groq AI to evaluate, score, and rank the top 5 profitable & makable ideas from Reddit."""
+    if not raw_posts:
+        return []
 
-    fallback_pool = [
-        {"name": "JWT Decoder & Debugger", "description": "Client-side JSON Web Token decoder to view payload data and verify signatures locally without sending data to a server."},
-        {"name": "Markdown Table Generator", "description": "Visual spreadsheet-like grid that auto-generates formatted Markdown tables for GitHub readmes."},
-        {"name": "Color Palette Extractor", "description": "Upload an image and extract the dominant hex color palette automatically using client-side canvas processing."},
-        {"name": "Bcrypt Hash Generator", "description": "Client-side bcrypt hash generator and verifier for quick password hash testing."},
-        {"name": "Base64 Image Encoder", "description": "Drag and drop images to get the Base64 data URI, or paste a string to see the image preview."}
-    ]
+    target_url = clean_url("https://api.groq.com/openai/v1/chat/completions")
+    headers = {
+        "Authorization": f"Bearer {GROQ_API_KEY.strip()}",
+        "Content-Type": "application/json"
+    }
 
-    for fb in fallback_pool:
-        if fb["name"].lower() not in history and len(ideas) < 20:
-            ideas.append(fb)
+    snippet_batch = json.dumps([{ "id": idx, "title": p["title"] if "title" in p else p["name"], "desc": p["description"], "score": p["score"], "comments": p["comments"] } for idx, p in enumerate(raw_posts[:150])])
 
-    return ideas[:20]
+    prompt = f"""
+    You are an expert Venture Capitalist and SaaS Product Strategist.
+    Analyze the following list of raw community requests and pain points harvested exclusively from Reddit subreddits.
+    
+    Evaluate them based on:
+    1. Profit Potential (monetization capability, willingness to pay).
+    2. Makability (can be built as a 100% client-side HTML/Tailwind micro-utility app).
+    3. Community Engagement (upvotes and comments).
+
+    Select the absolute TOP 5 most profitable and buildable app ideas.
+    Return ONLY a valid JSON array of 5 objects containing:
+    - "name": refined short name for the micro-SaaS tool
+    - "description": clear explanation of the tool and why it is profitable
+    - "profit_score": score from 1-100
+
+    Data snippet:
+    {snippet_batch}
+    """
+
+    candidate_models = get_active_groq_models(GROQ_API_KEY)
+    for model_id in candidate_models:
+        try:
+            payload = {
+                "model": model_id,
+                "messages": [
+                    {"role": "system", "content": "Return ONLY raw JSON array. No markdown codeblocks, no conversational filler."},
+                    {"role": "user", "content": prompt}
+                ],
+                "temperature": 0.1,
+                "max_tokens": 2048
+            }
+            res = requests.post(target_url, headers=headers, json=payload, timeout=60)
+            if res.status_code == 200:
+                content = res.json()['choices'][0]['message']['content'].strip()
+                content = re.sub(r"^```(?:json)?\n?", "", content, flags=re.IGNORECASE)
+                content = re.sub(r"\n?```$", "", content).strip()
+                ranked = json.loads(content)
+                if isinstance(ranked, list) and len(ranked) > 0:
+                    print(f"    ✅ Successfully ranked top Reddit ideas using model '{model_id}'!")
+                    return ranked
+        except Exception as e:
+            print(f"    ⚠️ Ranking attempt error with {model_id}: {e}")
+
+    sorted_fallback = sorted(raw_posts, key=lambda x: x['score'] + x['comments']*2, reverse=True)[:5]
+    return [{"name": f"Tool: {item['name']}", "description": item['description'], "profit_score": 85} for item in sorted_fallback]
 
 def generate_app_via_groq(idea_name: str, idea_description: str) -> str:
     target_url = clean_url("https://api.groq.com/openai/v1/chat/completions")
@@ -214,11 +222,11 @@ def generate_app_via_groq(idea_name: str, idea_description: str) -> str:
     candidate_models = get_active_groq_models(GROQ_API_KEY)
 
     for model_id in candidate_models:
-        print(f"\n[+] Generating codebase with model: '{model_id}'...")
+        print(f"\n[+] Building app codebase with model: '{model_id}'...")
         
         messages = [
             {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": f"Build a powerful interactive web utility tool based on this topic: {idea_name}. Context/Details: {idea_description}"}
+            {"role": "user", "content": f"Build a powerful interactive web utility tool based on this top-ranked profitable idea from Reddit: {idea_name}. Details: {idea_description}"}
         ]
 
         for attempt in range(1, 4):
@@ -279,7 +287,6 @@ def deploy_to_vercel(project_slug: str, html_code: str) -> str:
     response = requests.post(target_url, headers=headers, json=payload)
     if response.status_code in [200, 201]:
         data = response.json()
-        deploy_url = data.get("url")
         return f"https://{project_slug}.vercel.app"
     return ""
 
@@ -322,12 +329,12 @@ def build_and_deploy_portfolio_hub():
         <header class="text-center space-y-4">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-xs font-mono tracking-wide mb-4">
                 <span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-indigo-500"></span></span>
-                AUTONOMOUS CLOUD FACTORY
+                AUTONOMOUS REDDIT PROFIT BOT
             </div>
             <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight bg-gradient-to-r from-indigo-400 via-sky-400 to-emerald-400 bg-clip-text text-transparent">
                 Micro-SaaS Portfolio
             </h1>
-            <p class="text-slate-400 max-w-2xl mx-auto text-lg">A growing collection of free, client-side browser utilities built and deployed autonomously.</p>
+            <p class="text-slate-400 max-w-2xl mx-auto text-lg">AI-ranked profitable utilities harvested exclusively from Reddit communities.</p>
         </header>
         <main class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {cards_html}
@@ -341,19 +348,14 @@ def build_and_deploy_portfolio_hub():
         print(f"    ✅ Storefront Updated: {hub_url}")
 
 def process_single_idea(name: str, desc: str):
-    print(f"\n🚀 Processing: '{name}'")
-    
+    print(f"\n🚀 Processing Top Reddit Idea: '{name}'")
     html_code = generate_app_via_groq(name, desc)
     project_slug = re.sub(r"[^a-z0-9\-]", "", name.lower().replace(" ", "-"))[:30]
     live_url = deploy_to_vercel(project_slug, html_code)
     
     save_history(name)
-
     if live_url:
         update_portfolio_json(name, desc, live_url)
-
-    print("--------------------------------------------------")
-    if live_url:
         print(f"🌐 App Live URL: {live_url}")
     print("--------------------------------------------------")
 
@@ -363,54 +365,47 @@ def main():
         sys.exit(1)
 
     print("==================================================")
-    print("     🚀 AUTONOMOUS MICRO-SAAS CLOUD FACTORY      ")
+    print("     🚀 REDDIT-ONLY PROFIT BOT FACTORY           ")
     print("==================================================")
     
-    ideas = scrape_reddit_pain_points()
+    raw_pool = deep_harvest_1000_reddit_posts()
+    ranked_top_5 = ai_rank_top_profitable_ideas(raw_pool)
+
+    print(f"\n🏆 TOP 5 RANKED REDDIT PROFITABLE IDEAS:")
+    for idx, r in enumerate(ranked_top_5, 1):
+        print(f"  {idx}. {r.get('name')} (Score: {r.get('profit_score')})")
 
     if "--auto" in sys.argv:
-        print("\n🤖 RUNNING IN CLOUD AUTOMATION MODE (BUILDING TOP 5 INTERACTIVE APPS)...")
-        if ideas:
-            target_batch = ideas[:5]
-            for item in target_batch:
-                try:
-                    process_single_idea(item["name"], item["description"])
-                    time.sleep(3)
-                except Exception as e:
-                    print(f"❌ Failed to process '{item['name']}': {e}")
-            build_and_deploy_portfolio_hub()
-        else:
-            print("ℹ️ No unique ideas found. Exiting.")
+        print("\n🤖 RUNNING IN CLOUD AUTOMATION MODE (BUILDING TOP 5 REDDIT APPS)...")
+        for item in ranked_top_5:
+            try:
+                process_single_idea(item["name"], item["description"])
+                time.sleep(3)
+            except Exception as e:
+                print(f"❌ Failed to process: {e}")
+        build_and_deploy_portfolio_hub()
         sys.exit(0)
 
-    for idx, item in enumerate(ideas, 1):
-        print(f"[{idx}] {item['name']}")
-    print(f"[{len(ideas) + 1}] 💡 Custom Concept")
-    print(f"[{len(ideas) + 2}] ⚡ BATCH BUILD ALL ({len(ideas)} apps)")
+    for idx, item in enumerate(ranked_top_5, 1):
+        print(f"[{idx}] {item['name']} (Score: {item.get('profit_score')})")
+    print(f"[6] ⚡ BATCH BUILD ALL TOP 5")
 
     try:
         choice = int(input("\nEnter choice: ").strip())
     except ValueError:
-        choice = 1
+        choice = 6
 
-    batch_option = len(ideas) + 2
-
-    if choice == batch_option:
-        for item in ideas:
+    if choice == 6:
+        for item in ranked_top_5:
             try:
                 process_single_idea(item["name"], item["description"])
                 time.sleep(3)
             except Exception as e:
                 pass
         build_and_deploy_portfolio_hub()
-    elif 1 <= choice <= len(ideas):
-        selected = ideas[choice - 1]
+    elif 1 <= choice <= 5:
+        selected = ranked_top_5[choice - 1]
         process_single_idea(selected["name"], selected["description"])
-        build_and_deploy_portfolio_hub()
-    else:
-        name = input("App Name: ").strip() or "Custom Utility"
-        desc = input("Description: ").strip() or "A client-side utility."
-        process_single_idea(name, desc)
         build_and_deploy_portfolio_hub()
 
 if __name__ == "__main__":
