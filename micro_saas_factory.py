@@ -15,7 +15,7 @@ HISTORY_FILE = Path("generated_history.json")
 PORTFOLIO_FILE = Path("portfolio.json")
 
 SYSTEM_PROMPT = """
-You are a Senior Web Developer creating single-page Web3/SaaS micro-utilities.
+You are an expert Frontend Engineer and Product Maker building high-utility micro-SaaS web applications.
 Generate a complete, fully functional, responsive dark-mode single-page application.
 
 STRICT CODE CONSTRAINTS:
@@ -23,16 +23,17 @@ STRICT CODE CONSTRAINTS:
 2. DO NOT write custom CSS token classes or long <style> tags. Use ONLY standard Tailwind CSS classes inline via CDN: <script src="https://cdn.tailwindcss.com"></script>.
 3. ANALYTICS:
     - Always include <script defer src="/_vercel/insights/script.js"></script> inside the <head> tag of the document.
-4. PAGE DESIGN:
+4. APP CONCEPT & FUNCTIONALITY:
+    - Transform the given topic or discussion title into a **real, interactive micro-utility** (e.g., an interactive calculator, checker, analyzer, visualizer, generator, converter, or structured assessment dashboard). 
+    - DO NOT just make a generic text box or pass-through display unless the app is specifically a text editor. Give it active JavaScript logic, interactive buttons, dynamic state changes, charts, or simulated data processing.
+5. PAGE DESIGN:
     - Root: <html class="dark"><body class="bg-slate-950 text-slate-100 min-h-screen font-sans p-6">
     - Layout: Centered container (<div class="max-w-6xl mx-auto space-y-6">).
     - Panels: Dark glassmorphic cards (<div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">).
     - Headings: Gradient text (<h1 class="text-3xl font-bold bg-gradient-to-r from-indigo-400 to-emerald-400 bg-clip-text text-transparent">).
-5. FUNCTIONALITY:
-    - Include drag-and-drop file upload input, text area editor, real-time output panel, and copy/download buttons.
+6. CLIENT-SIDE CODE & FORMATTING:
     - All JavaScript must be client-side and wrapped in window.addEventListener('DOMContentLoaded', () => { ... });.
-    - Always pre-populate inputs with realistic sample data on load.
-6. STRING & OUTPUT FORMATTING:
+    - Always pre-populate inputs with realistic sample data or interactive defaults on load so the app looks alive immediately.
     - When generating code or output text in JS, join with single newlines `.join('\\n')` or template literals so actual line breaks render instead of literal '\\n' characters.
 """
 
@@ -163,7 +164,6 @@ def scrape_reddit_pain_points() -> list:
                         if title.lower() in history:
                             continue
 
-                        # MASSIVELY EXPANDED KEYWORD TRIGGERS
                         trigger_words = [
                             "is there a tool", "looking for an app", "simple utility", 
                             "generator", "converter", "how do i convert", "free tool",
@@ -183,7 +183,6 @@ def scrape_reddit_pain_points() -> list:
             except Exception:
                 continue
 
-    # Merge Hacker News ideas
     hn_ideas = scrape_hacker_news()
     for hni in hn_ideas:
         if hni["name"].lower() not in history:
@@ -219,14 +218,14 @@ def generate_app_via_groq(idea_name: str, idea_description: str) -> str:
         
         messages = [
             {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": f"Build a clean single-page dark-mode web utility for: {idea_name}. Problem: {idea_description}"}
+            {"role": "user", "content": f"Build a powerful interactive web utility tool based on this topic: {idea_name}. Context/Details: {idea_description}"}
         ]
 
         for attempt in range(1, 4):
             payload = {
                 "model": model_id,
                 "messages": messages,
-                "temperature": 0.1,
+                "temperature": 0.2,
                 "max_tokens": 4096
             }
 
@@ -370,7 +369,7 @@ def main():
     ideas = scrape_reddit_pain_points()
 
     if "--auto" in sys.argv:
-        print("\n🤖 RUNNING IN CLOUD AUTOMATION MODE (BUILDING TOP 5 IDEAS)...")
+        print("\n🤖 RUNNING IN CLOUD AUTOMATION MODE (BUILDING TOP 5 INTERACTIVE APPS)...")
         if ideas:
             target_batch = ideas[:5]
             for item in target_batch:
