@@ -6,9 +6,9 @@ import time
 import requests
 from pathlib import Path
 
-# Pull API Credentials from Environment Variables (GitHub Secrets) OR fallback to local testing keys
-GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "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")
-VERCEL_TOKEN = os.environ.get("VERCEL_TOKEN", "vcp_2lWRAjtSn54FCS3HN1SNIsiBSW0c2ltObT3tWBJyslQqJZ6vQn0nd8xe")
+# Pull API Credentials securely from Environment Variables (GitHub Secrets)
+GROQ_API_KEY = os.environ.get("GROQ_API_KEY")
+VERCEL_TOKEN = os.environ.get("VERCEL_TOKEN")
 PORTFOLIO_PROJECT_NAME = "my-micro-saas-empire"
 
 HISTORY_FILE = Path("generated_history.json")
@@ -22,16 +22,16 @@ STRICT CODE CONSTRAINTS:
 1. OUTPUT ONLY RAW HTML starting with <!DOCTYPE html> and ending with </html>.
 2. DO NOT write custom CSS token classes or long <style> tags. Use ONLY standard Tailwind CSS classes inline via CDN: <script src="https://cdn.tailwindcss.com"></script>.
 3. PAGE DESIGN:
-   - Root: <html class="dark"><body class="bg-slate-950 text-slate-100 min-h-screen font-sans p-6">
-   - Layout: Centered container (<div class="max-w-6xl mx-auto space-y-6">).
-   - Panels: Dark glassmorphic cards (<div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">).
-   - Headings: Gradient text (<h1 class="text-3xl font-bold bg-gradient-to-r from-indigo-400 to-emerald-400 bg-clip-text text-transparent">).
+    - Root: <html class="dark"><body class="bg-slate-950 text-slate-100 min-h-screen font-sans p-6">
+    - Layout: Centered container (<div class="max-w-6xl mx-auto space-y-6">).
+    - Panels: Dark glassmorphic cards (<div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">).
+    - Headings: Gradient text (<h1 class="text-3xl font-bold bg-gradient-to-r from-indigo-400 to-emerald-400 bg-clip-text text-transparent">).
 4. FUNCTIONALITY:
-   - Include drag-and-drop file upload input, text area editor, real-time output panel, and copy/download buttons.
-   - All JavaScript must be client-side and wrapped in window.addEventListener('DOMContentLoaded', () => { ... });.
-   - Always pre-populate inputs with realistic sample data on load.
+    - Include drag-and-drop file upload input, text area editor, real-time output panel, and copy/download buttons.
+    - All JavaScript must be client-side and wrapped in window.addEventListener('DOMContentLoaded', () => { ... });.
+    - Always pre-populate inputs with realistic sample data on load.
 5. STRING & OUTPUT FORMATTING:
-   - When generating code or output text in JS, join with single newlines `.join('\\n')` or template literals so actual line breaks render instead of literal '\\n' characters.
+    - When generating code or output text in JS, join with single newlines `.join('\\n')` or template literals so actual line breaks render instead of literal '\\n' characters.
 """
 
 def clean_url(raw_url: str) -> str:
@@ -107,7 +107,10 @@ def get_active_groq_models(api_key: str) -> list:
     return ["llama-3.3-70b-versatile", "qwen-2.5-32b"]
 
 def scrape_reddit_pain_points() -> list:
-    subreddits = ["SaaS", "SideProject", "webdev", "Entrepreneur", "startups", "programming", "web_design"]
+    subreddits = [
+        "SaaS", "SideProject", "webdev", "Entrepreneur", 
+        "startups", "programming", "web_design", "indiehackers"
+    ]
     ideas = []
     headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) MicroSaaSFactory/2.0"}
     history = load_history()
@@ -153,17 +156,7 @@ def scrape_reddit_pain_points() -> list:
         {"name": "Markdown Table Generator", "description": "Visual spreadsheet-like grid that auto-generates formatted Markdown tables for GitHub readmes."},
         {"name": "Color Palette Extractor", "description": "Upload an image and extract the dominant hex color palette automatically using client-side canvas processing."},
         {"name": "Bcrypt Hash Generator", "description": "Client-side bcrypt hash generator and verifier for quick password hash testing."},
-        {"name": "Base64 Image Encoder", "description": "Drag and drop images to get the Base64 data URI, or paste a string to see the image preview."},
-        {"name": "Mock JSON API Generator", "description": "Create mock REST API responses by defining a schema and generating arrays of random fake data (names, emails, dates)."},
-        {"name": "Bulk UUID Generator", "description": "One-click bulk generator for v4 UUIDs with copy-to-clipboard functionality."},
-        {"name": "Git Ignore Generator", "description": "Searchable checklist of frameworks (Node, Python, React) to instantly generate a combined .gitignore file."},
-        {"name": "HTML Entity Encoder", "description": "Instantly converts special characters into HTML-safe entities and vice versa."},
-        {"name": "Tailwind CSS Gradient Builder", "description": "Visual color picker that generates complex Tailwind CSS gradient class strings."},
-        {"name": "Keycode Event Visualizer", "description": "Press any key on the keyboard to instantly see its JavaScript event.key, event.code, and event.which values."},
-        {"name": "SVG to JSX Converter", "description": "Paste raw SVG code and automatically convert it into a valid React JSX component."},
-        {"name": "CSV to SQL Insert Converter", "description": "Upload a CSV file and convert the rows into standard SQL INSERT INTO statements."},
-        {"name": "Aspect Ratio Calculator", "description": "Calculates dimensions based on common aspect ratios for video and UI design."},
-        {"name": "Text Diff Checker", "description": "Two side-by-side text areas that highlight the exact character differences between two strings of code or text."}
+        {"name": "Base64 Image Encoder", "description": "Drag and drop images to get the Base64 data URI, or paste a string to see the image preview."}
     ]
 
     for fb in fallback_pool:
@@ -316,7 +309,7 @@ def main():
         sys.exit(1)
 
     print("==================================================")
-    print("      🚀 AUTONOMOUS MICRO-SAAS CLOUD FACTORY     ")
+    print("     🚀 AUTONOMOUS MICRO-SAAS CLOUD FACTORY      ")
     print("==================================================")
     
     ideas = scrape_reddit_pain_points()

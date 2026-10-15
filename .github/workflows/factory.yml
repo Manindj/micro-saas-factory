@@ -2,38 +2,41 @@ name: Autonomous Micro-SaaS Factory
 
 on:
   schedule:
-    # Runs automatically at 00:00 UTC every day
-    - cron: '0 0 * * *'
-  workflow_dispatch: 
+    - cron: '0 0 * * *' # Runs automatically every 24 hours
+  workflow_dispatch:     # Allows manual trigger from the GitHub Actions tab
 
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
     
+    # CRITICAL: Grants the runner permission to push updated json files back to the repo
+    permissions:
+      contents: write
+
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
-        
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
-          
+          python-version: '3.10'
+
       - name: Install Dependencies
         run: |
           python -m pip install --upgrade pip
           pip install requests
-          
-      - name: Run Factory 🚀
+
+      - name: Run Cloud Factory Automation
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        run: python micro_saas_factory.py --auto
-        
-      - name: Commit and Push Updated Memory
         run: |
-          git config --global user.name "GitHub Action Bot"
-          git config --global user.email "action@github.com"
-          git add portfolio.json generated_history.json
-          git diff --quiet && git diff --staged --quiet || git commit -m "chore: update factory memory state"
-          git push
+          python micro_saas_factory.py --auto
+
+      - name: Commit and Push Updated History & Portfolio
+        run: |
+          git config --global user.name "Micro-SaaS Bot"
+          git config --global user.email "bot@users.noreply.github.com"
+          git add generated_history.json portfolio.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "chore: update micro-saas history and portfolio hub [skip ci]" && git push)
