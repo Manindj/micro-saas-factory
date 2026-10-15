@@ -176,31 +176,45 @@ def generate_app_via_groq(idea_name: str, idea_description: str) -> str:
 
     for model_id in candidate_models:
         print(f"\n[+] Generating codebase with model: '{model_id}'...")
-        payload = {
-            "model": model_id,
-            "messages": [
-                {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": f"Build a clean single-page dark-mode web utility for: {idea_name}. Problem: {idea_description}"}
-            ],
-            "temperature": 0.1,
-            "max_tokens": 4096
-        }
+        
+        # Maintain conversation history for self-correction if output validation fails
+        messages = [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": f"Build a clean single-page dark-mode web utility for: {idea_name}. Problem: {idea_description}"}
+        ]
 
-        for attempt in range(1, 3):
-            response = requests.post(target_url, headers=headers, json=payload)
-            if response.status_code == 200:
-                data = response.json()
-                raw_html = data['choices'][0]['message']['content']
-                sanitized = sanitize_html_output(raw_html)
-                
-                if sanitized and "</html>" in sanitized.lower():
-                    print(f"    ✅ Complete HTML document generated ({len(sanitized)} bytes)!")
-                    return sanitized
-            elif response.status_code == 429:
-                time.sleep(10)
-            else:
-                break
-    raise Exception("Failed to generate complete HTML codebase.")
+        for attempt in range(1, 4):  # Up to 3 intelligent self-correction attempts per model
+            payload = {
+                "model": model_id,
+                "messages": messages,
+                "temperature": 0.1,
+                "max_tokens": 4096
+            }
+
+            try:
+                response = requests.post(target_url, headers=headers, json=payload, timeout=60)
+                if response.status_code == 200:
+                    data = response.json()
+                    raw_html = data['choices'][0]['message']['content']
+                    sanitized = sanitize_html_output(raw_html)
+                    
+                    if sanitized and "</html>" in sanitized.lower():
+                        print(f"    ✅ Complete HTML document generated successfully ({len(sanitized)} bytes)!")
+                        return sanitized
+                    else:
+                        print(f"    ⚠️ Attempt {attempt}: Output malformed or missing </html>. Requesting self-correction...")
+                        messages.append({"role": "assistant", "content": raw_html})
+                        messages.append({"role": "user", "content": "ERROR: Your previous response did not return a complete, valid raw HTML document starting with <!DOCTYPE html> and ending with </html>. Fix the formatting immediately. OUTPUT ONLY RAW HTML."})
+                elif response.status_code == 429:
+                    print(f"    ⏳ Rate limit hit (429). Retrying in 10 seconds...")
+                    time.sleep(10)
+                else:
+                    print(f"    ⚠️ API error status {response.status_code}. Trying next attempt...")
+            except Exception as e:
+                print(f"    ⚠️ Request exception: {e}. Retrying...")
+                time.sleep(2)
+
+    raise Exception("Failed to generate complete HTML codebase after smart error recovery attempts.")
 
 def deploy_to_vercel(project_slug: str, html_code: str) -> str:
     token = VERCEL_TOKEN.strip()
