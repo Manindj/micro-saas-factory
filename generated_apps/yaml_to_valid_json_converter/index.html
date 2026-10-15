@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html class="dark">
+<head>
+<meta charset="utf-8">
+<title>YAML to JSON Converter</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/js-yaml@4/dist/js-yaml.min.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
+<div class="max-w-6xl mx-auto p-6 space-y-8">
+<h1 class="text-3xl font-extrabold bg-gradient-to-r from-indigo-400 via-sky-400 to-emerald-400 bg-clip-text text-transparent">YAML to Valid JSON Converter</h1>
+<div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl">
+<label class="text-slate-300 text-sm font-semibold mb-2 block" for="yamlInput">YAML Input</label>
+<textarea id="yamlInput" class="bg-slate-950 border border-slate-800 text-slate-100 rounded-xl p-3 text-sm focus:border-indigo-500 focus:outline-none w-full h-48" placeholder="Enter YAML here..."></textarea>
+<div class="mt-4 flex space-x-4">
+<button id="convertBtn" class="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-6 py-2.5 rounded-xl shadow-lg transition cursor-pointer">Convert</button>
+<button id="clearBtn" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold px-6 py-2.5 rounded-xl shadow-lg transition cursor-pointer">Clear</button>
+</div>
+<div id="errorMsg" class="mt-4 text-red-500"></div>
+</div>
+<div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl">
+<label class="text-slate-300 text-sm font-semibold mb-2 block" for="jsonOutput">JSON Output</label>
+<pre id="jsonOutput" class="bg-slate-950 border border-slate-800 text-emerald-400 font-mono text-xs p-4 rounded-xl overflow-x-auto"></pre>
+</div>
+</div>
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+const yamlInput = document.getElementById('yamlInput');
+const jsonOutput = document.getElementById('jsonOutput');
+const errorMsg = document.getElementById('errorMsg');
+const convertBtn = document.getElementById('convertBtn');
+const clearBtn = document.getElementById('clearBtn');
+
+yamlInput.value = `# Sample YAML
+name: John Doe
+age: 30
+email: john.doe@example.com
+address:
+  street: 123 Main St
+  city: Anytown
+  zip: 12345
+skills:
+  - JavaScript
+  - Python
+  - Go
+projects:
+  - name: Project A
+    status: completed
+  - name: Project B
+    status: ongoing
+`;
+
+function convert() {
+  errorMsg.textContent = '';
+  jsonOutput.textContent = '';
+  try {
+    const data = jsyaml.load(yamlInput.value);
+    const jsonString = JSON.stringify(data, null, 2);
+    jsonOutput.textContent = jsonString;
+  } catch (e) {
+    errorMsg.textContent = 'Error: ' + e.message;
+  }
+}
+
+function clear() {
+  yamlInput.value = '';
+  jsonOutput.textContent = '';
+  errorMsg.textContent = '';
+}
+
+convertBtn.addEventListener('click', convert);
+clearBtn.addEventListener('click', clear);
+});
+</script>
+</body>
+</html>

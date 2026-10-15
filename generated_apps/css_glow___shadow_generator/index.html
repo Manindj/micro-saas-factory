@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html class="dark">
+<head>
+  <meta charset="UTF-8">
+  <title>CSS Glow & Shadow Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans p-6">
+  <div class="max-w-6xl mx-auto space-y-6">
+    <h1 class="text-3xl font-bold bg-gradient-to-r from-indigo-400 to-emerald-400 bg-clip-text text-transparent text-center">
+      CSS Glow &amp; Shadow Generator
+    </h1>
+
+    <!-- Controls Panel -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+      <h2 class="text-xl font-semibold mb-4">Settings</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="space-y-2">
+          <label class="block">Glow Color</label>
+          <input type="color" id="glowColor" class="w-full h-10 rounded-md border border-slate-700 bg-slate-800 text-slate-100" value="#00ff99">
+        </div>
+        <div class="space-y-2">
+          <label class="block">Glow Size (px)</label>
+          <input type="range" id="glowSize" min="0" max="30" value="10" class="w-full">
+        </div>
+        <div class="space-y-2">
+          <label class="block">Shadow Offset X (px)</label>
+          <input type="range" id="offsetX" min="-30" max="30" value="5" class="w-full">
+        </div>
+        <div class="space-y-2">
+          <label class="block">Shadow Offset Y (px)</label>
+          <input type="range" id="offsetY" min="-30" max="30" value="5" class="w-full">
+        </div>
+        <div class="space-y-2">
+          <label class="block">Shadow Blur (px)</label>
+          <input type="range" id="blur" min="0" max="60" value="15" class="w-full">
+        </div>
+        <div class="space-y-2">
+          <label class="block">Shadow Spread (px)</label>
+          <input type="range" id="spread" min="-20" max="20" value="0" class="w-full">
+        </div>
+        <div class="space-y-2">
+          <label class="block">Shadow Opacity (0‑1)</label>
+          <input type="range" id="opacity" min="0" max="1" step="0.05" value="0.5" class="w-full">
+        </div>
+        <div class="space-y-2">
+          <label class="block">Upload Settings (JSON)</label>
+          <div id="dropZone" class="flex items-center justify-center h-20 border-2 border-dashed border-slate-700 rounded-md cursor-pointer hover:border-indigo-400">
+            <span class="text-sm">Drag &amp; drop a JSON file here or click to select</span>
+            <input type="file" accept=".json" class="hidden" id="fileInput">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Preview Panel -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl flex flex-col items-center">
+      <h2 class="text-xl font-semibold mb-4">Preview</h2>
+      <div id="previewBox" class="w-48 h-48 flex items-center justify-center rounded-lg bg-slate-800 text-slate-200">
+        Sample
+      </div>
+    </div>
+
+    <!-- Output Panel -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+      <h2 class="text-xl font-semibold mb-4">Generated CSS</h2>
+      <textarea id="output" class="w-full h-40 p-3 rounded-md bg-slate-800 text-slate-100 border border-slate-700 resize-none" readonly></textarea>
+      <div class="flex space-x-4 mt-4">
+        <button id="copyBtn" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 rounded-md">Copy to Clipboard</button>
+        <button id="downloadBtn" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 rounded-md">Download .css</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      const glowColor = document.getElementById('glowColor');
+      const glowSize = document.getElementById('glowSize');
+      const offsetX = document.getElementById('offsetX');
+      const offsetY = document.getElementById('offsetY');
+      const blur = document.getElementById('blur');
+      const spread = document.getElementById('spread');
+      const opacity = document.getElementById('opacity');
+      const previewBox = document.getElementById('previewBox');
+      const output = document.getElementById('output');
+      const copyBtn = document.getElementById('copyBtn');
+      const downloadBtn = document.getElementById('downloadBtn');
+      const dropZone = document.getElementById('dropZone');
+      const fileInput = document.getElementById('fileInput');
+
+      const inputs = [glowColor, glowSize, offsetX, offsetY, blur, spread, opacity];
+
+      const generateCSS = () => {
+        const color = glowColor.value;
+        const size = glowSize.value;
+        const x = offsetX.value;
+        const y = offsetY.value;
+        const b = blur.value;
+        const s = spread.value;
+        const o = opacity.value;
+
+        const glow = `0 0 ${size}px ${color}`;
+        const shadow = `${x}px ${y}px ${b}px ${s}px rgba(0,0,0,${o})`;
+
+        const css = [
+          `.glow-shadow {`,
+          `  box-shadow: ${glow}, ${shadow};`,
+          `  transition: box-shadow 0.2s;`,
+          `}`
+        ].join('\n');
+
+        output.value = css;
+        previewBox.style.boxShadow = `${glow}, ${shadow}`;
+      };
+
+      inputs.forEach(el => el.addEventListener('input', generateCSS));
+
+      // Initial generation
+      generateCSS();
+
+      // Copy to clipboard
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(output.value);
+          copyBtn.textContent = 'Copied!';
+          setTimeout(() => copyBtn.textContent = 'Copy to Clipboard', 1500);
+        } catch (e) {
+          console.error('Copy failed', e);
+        }
+      });
+
+      // Download as .css
+      downloadBtn.addEventListener('click', () => {
+        const blob = new Blob([output.value], { type: 'text/css' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'glow-shadow.css';
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      // Drag & Drop handling
+      const prevent = e => { e.preventDefault(); e.stopPropagation(); };
+      ['dragenter','dragover','dragleave','drop'].forEach(ev => dropZone.addEventListener(ev, prevent));
+
+      dropZone.addEventListener('click', () => fileInput.click());
+
+      dropZone.addEventListener('drop', e => {
+        const file = e.dataTransfer.files[0];
+        if (file && file.type === 'application/json') {
+          const reader = new FileReader();
+          reader.onload = ev => applySettings(JSON.parse(ev.target.result));
+          reader.readAsText(file);
+        }
+      });
+
+      fileInput.addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (file && file.type === 'application/json') {
+          const reader = new FileReader();
+          reader.onload = ev => applySettings(JSON.parse(ev.target.result));
+          reader.readAsText(file);
+        }
+      });
+
+      const applySettings = settings => {
+        if (settings.glowColor) glowColor.value = settings.glowColor;
+        if (settings.glowSize !== undefined) glowSize.value = settings.glowSize;
+        if (settings.offsetX !== undefined) offsetX.value = settings.offsetX;
+        if (settings.offsetY !== undefined) offsetY.value = settings.offsetY;
+        if (settings.blur !== undefined) blur.value = settings.blur;
+        if (settings.spread !== undefined) spread.value = settings.spread;
+        if (settings.opacity !== undefined) opacity.value = settings.opacity;
+        generateCSS();
+      };
+    });
+  </script>
+</body>
+</html>

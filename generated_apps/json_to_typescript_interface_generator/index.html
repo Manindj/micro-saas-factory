@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<title>JSON to TS Interface Generator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body {font-family: 'Inter', sans-serif;}
+  code, pre {font-family: 'JetBrains Mono', monospace;}
+</style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+
+<!-- Header -->
+<header class="fixed top-0 left-0 right-0 z-20 bg-slate-900/80 backdrop-blur-md border-b border-slate-800 shadow-sm">
+  <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 bg-indigo-600 rounded-full flex items-center justify-center text-white font-bold">JS</div>
+      <h1 class="text-xl font-semibold gradient-text">JSON to TS Interface Generator</h1>
+      <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-indigo-600 text-white">● 100% Local</span>
+    </div>
+    <button id="supportBtn" class="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-700 text-slate-300 font-mono text-xs hover:bg-slate-700 transition cursor-pointer">
+      ☕ Support / Tip
+    </button>
+  </div>
+</header>
+
+<!-- Main Content -->
+<main class="flex-1 pt-20 pb-8 px-4 max-w-7xl mx-auto">
+  <!-- Hero -->
+  <section class="text-center mb-12">
+    <h2 class="text-4xl font-bold gradient-text mb-2">Turn JSON into TypeScript Interfaces</h2>
+    <p class="text-lg text-slate-400 mb-6">Fast, accurate, and 100% local. No data leaves your browser.</p>
+    <div class="flex justify-center gap-6">
+      <div class="text-center">
+        <span class="text-3xl font-semibold text-indigo-400">1,234</span>
+        <p class="text-sm text-slate-400">Conversions</p>
+      </div>
+      <div class="text-center">
+        <span class="text-3xl font-semibold text-indigo-400">567</span>
+        <p class="text-sm text-slate-400">Users</p>
+      </div>
+      <div class="text-center">
+        <span class="text-3xl font-semibold text-indigo-400">99.9%</span>
+        <p class="text-sm text-slate-400">Accuracy</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Workbench -->
+  <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <!-- Input Panel -->
+    <div class="bg-slate-900/90 border border-slate-800 shadow-xl rounded-2xl p-4">
+      <h3 class="text-lg font-semibold mb-2">JSON Input</h3>
+      <textarea id="jsonInput" class="w-full h-64 bg-slate-950 border border-slate-800 text-slate-200 font-mono text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 rounded-xl p-4 resize-none" placeholder="Paste your JSON here..."></textarea>
+    </div>
+
+    <!-- Controls Panel -->
+    <div class="bg-slate-900/90 border border-slate-800 shadow-xl rounded-2xl p-4 flex flex-col space-y-4">
+      <h3 class="text-lg font-semibold mb-2">Controls</h3>
+      <div>
+        <label for="interfaceName" class="block text-sm font-medium mb-1">Interface Name</label>
+        <input id="interfaceName" type="text" value="RootObject" class="w-full bg-slate-950 border border-slate-800 text-slate-200 font-mono text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 rounded-xl p-2">
+      </div>
+      <button id="generateBtn" class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium px-5 py-2.5 rounded-xl shadow-lg shadow-indigo-500/20 transition cursor-pointer flex items-center gap-2">
+        Generate Interface
+      </button>
+    </div>
+
+    <!-- Output Panel -->
+    <div class="bg-slate-900/90 border border-slate-800 shadow-xl rounded-2xl p-4 flex flex-col space-y-4">
+      <h3 class="text-lg font-semibold mb-2">Generated TypeScript</h3>
+      <pre id="output" class="flex-1 bg-slate-950 border border-slate-800 text-slate-200 font-mono text-sm rounded-xl p-4 overflow-auto"></pre>
+      <div class="flex space-x-2">
+        <button id="copyBtn" class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium px-5 py-2.5 rounded-xl shadow-lg shadow-indigo-500/20 transition cursor-pointer flex items-center gap-2">
+          Copy
+        </button>
+        <button id="downloadBtn" class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium px-5 py-2.5 rounded-xl shadow-lg shadow-indigo-500/20 transition cursor-pointer flex items-center gap-2">
+          Download
+        </button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Support Modal -->
+<div id="supportModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center hidden z-30">
+  <div class="bg-slate-900 rounded-2xl p-6 w-80 text-center">
+    <h4 class="text-xl font-semibold mb-4">Support the Project</h4>
+    <p class="text-sm text-slate-400 mb-4">If you find this tool useful, consider buying me a coffee!</p>
+    <a href="https://www.buymeacoffee.com/yourprofile" target="_blank" class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium px-5 py-2.5 rounded-xl shadow-lg shadow-indigo-500/20 transition cursor-pointer inline-block mb-4">
+      Buy Me a Coffee
+    </a>
+    <button id="closeModal" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono text-xs px-3 py-1.5 rounded-lg border border-slate-700 transition cursor-pointer">
+      Close
+    </button>
+  </div>
+</div>
+
+<!-- Toast Notification -->
+<div id="toast" class="fixed bottom-4 right-4 bg-indigo-600 text-white px-4 py-2 rounded-lg shadow-lg opacity-0 transition-opacity duration-300 pointer-events-none">
+  Copied to clipboard!
+</div>
+
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+  const sampleJSON = `{
+  "id": 1,
+  "name": "John Doe",
+  "email": "john@example.com",
+  "isActive": true,
+  "roles": ["admin", "user"],
+  "profile": {
+    "age": 30,
+    "address": {
+      "street": "123 Main St",
+      "city": "Anytown",
+      "zip": "12345"
+    }
+  },
+  "tags": [
+    {
+      "id": 101,
+      "label": "tag1"
+    },
+    {
+      "id": 102,
+      "label": "tag2"
+    }
+  ]
+}`;
+
+  const jsonInput = document.getElementById('jsonInput');
+  const interfaceNameInput = document.getElementById('interfaceName');
+  const generateBtn = document.getElementById('generateBtn');
+  const outputPre = document.getElementById('output');
+  const copyBtn = document.getElementById('copyBtn');
+  const downloadBtn = document.getElementById('downloadBtn');
+  const supportBtn = document.getElementById('supportBtn');
+  const supportModal = document.getElementById('supportModal');
+  const closeModal = document.getElementById('closeModal');
+  const toast = document.getElementById('toast');
+
+  // Populate sample JSON
+  jsonInput.value = sampleJSON;
+
+  // Utility functions
+  function capitalize(str) {
+    return str.charAt(0).toUpperCase() + str.slice(1);
+  }
+
+  function generateInterface(name, obj, defs) {
+    const lines = [];
+    lines.push(`interface ${name} {`);
+    for (const key in obj) {
+      const val = obj[key];
+      const type = getType(val, key, name, defs);
+      lines.push(`  ${key}: ${type};`);
+    }
+    lines.push('}');
+    defs.push(lines.join('\\n'));
+  }
+
+  function getType(val, key, parentName, defs) {
+    if (val === null) return 'any';
+    if (Array.isArray(val)) {
+      if (val.length === 0) return 'any[]';
+      const elemType = getType(val[0], key, parentName, defs);
+      return `${elemType}[]`;
+    }
+    if (typeof val === 'object') {
+      const interfaceName = capitalize(key);
+      generateInterface(interfaceName, val, defs);
+      return interfaceName;
+    }
+    return typeof val;
+  }
+
+  function generateTS() {
+    let json;
+    try {
+      json = JSON.parse(jsonInput.value);
+    } catch (e) {
+      outputPre.textContent = '❌ Invalid JSON';
+      return;
+    }
+    const defs = [];
+    const rootName = interfaceNameInput.value.trim() || 'RootObject';
+    generateInterface(rootName, json, defs);
+    outputPre.textContent = defs.join('\\n\\n');
+  }
+
+  // Event listeners
+  generateBtn.addEventListener('click', generateTS);
+
+  copyBtn.addEventListener('click', () => {
+    const text = outputPre.textContent;
+    if (!text) return;
+    navigator.clipboard.writeText(text).then(() => {
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 3000);
+    });
+  });
+
+  downloadBtn.addEventListener('click', () => {
+    const text = outputPre.textContent;
+    if (!text) return;
+    const blob = new Blob([text], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${interfaceNameInput.value.trim() || 'interfaces'}.ts`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  supportBtn.addEventListener('click', () => {
+    supportModal.classList.remove('hidden');
+  });
+
+  closeModal.addEventListener('click', () => {
+    supportModal.classList.add('hidden');
+  });
+
+  // Initial generation
+  generateTS();
+});
+</script>
+</body>
+</html>

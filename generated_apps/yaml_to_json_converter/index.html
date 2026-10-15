@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html class="dark">
+<head>
+  <meta charset="UTF-8">
+  <title>YAML to JSON Converter</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/js-yaml@4/dist/js-yaml.min.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans p-6">
+  <div class="max-w-6xl mx-auto space-y-6">
+
+    <!-- Input Panel -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+      <h1 class="text-3xl font-bold bg-gradient-to-r from-indigo-400 to-emerald-400 bg-clip-text text-transparent mb-4">
+        YAML to JSON Converter
+      </h1>
+
+      <!-- Drag & Drop Zone -->
+      <div id="dropZone" class="border-2 border-dashed border-slate-700 rounded-lg p-8 text-center cursor-pointer hover:bg-slate-800 transition-colors">
+        <p class="mb-2">Drag & drop a .yaml/.yml file here, or click to select</p>
+        <input type="file" id="fileInput" accept=".yaml,.yml,.txt" class="hidden">
+        <button class="mt-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 rounded">Choose File</button>
+      </div>
+
+      <!-- YAML Textarea -->
+      <textarea id="yamlInput" class="w-full h-64 mt-6 p-4 bg-slate-800 border border-slate-700 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none whitespace-pre-wrap"></textarea>
+    </div>
+
+    <!-- Output Panel -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+      <h2 class="text-2xl font-semibold mb-2">JSON Output</h2>
+      <pre id="jsonOutput" class="whitespace-pre-wrap break-words bg-slate-800 p-4 rounded-md min-h-[200px]"></pre>
+      <div class="flex space-x-2 mt-4">
+        <button id="copyBtn" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 rounded">Copy</button>
+        <button id="downloadBtn" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 rounded">Download</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      const yamlInput = document.getElementById('yamlInput');
+      const jsonOutput = document.getElementById('jsonOutput');
+      const fileInput = document.getElementById('fileInput');
+      const dropZone = document.getElementById('dropZone');
+      const copyBtn = document.getElementById('copyBtn');
+      const downloadBtn = document.getElementById('downloadBtn');
+
+      const sampleYAML = `name: Example
+version: 1.0
+features:
+  - name: Feature A
+    enabled: true
+  - name: Feature B
+    enabled: false
+metadata:
+  created: 2023-01-01
+  tags: [alpha, beta]`;
+
+      // Populate with sample data
+      yamlInput.value = sampleYAML;
+      convert();
+
+      // Conversion function
+      function convert() {
+        const yamlText = yamlInput.value;
+        try {
+          const obj = jsyaml.load(yamlText);
+          const json = JSON.stringify(obj, null, 2);
+          jsonOutput.textContent = json;
+        } catch (e) {
+          jsonOutput.textContent = `Error: ${e.message}`;
+        }
+      }
+
+      // Event listeners
+      yamlInput.addEventListener('input', convert);
+
+      // File handling
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) readFile(file);
+      });
+
+      dropZone.addEventListener('click', () => fileInput.click());
+
+      dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('bg-slate-800');
+      });
+
+      dropZone.addEventListener('dragleave', () => {
+        dropZone.classList.remove('bg-slate-800');
+      });
+
+      dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('bg-slate-800');
+        const file = e.dataTransfer.files[0];
+        if (file) readFile(file);
+      });
+
+      function readFile(file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          yamlInput.value = e.target.result;
+          convert();
+        };
+        reader.readAsText(file);
+      }
+
+      // Copy to clipboard
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(jsonOutput.textContent);
+          copyBtn.textContent = 'Copied!';
+          setTimeout(() => (copyBtn.textContent = 'Copy'), 1500);
+        } catch {
+          copyBtn.textContent = 'Failed';
+          setTimeout(() => (copyBtn.textContent = 'Copy'), 1500);
+        }
+      });
+
+      // Download JSON
+      downloadBtn.addEventListener('click', () => {
+        const blob = new Blob([jsonOutput.textContent], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'output.json';
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+    });
+  </script>
+</body>
+</html>

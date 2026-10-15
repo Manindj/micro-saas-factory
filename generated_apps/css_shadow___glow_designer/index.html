@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CSS Shadow & Glow Designer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Ensure Tailwind uses dark mode colors */
+    body { @apply bg-slate-950 text-slate-100; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4">
+  <h1 class="text-3xl font-bold mb-6">CSS Shadow &amp; Glow Designer</h1>
+
+  <div class="w-full max-w-4xl grid gap-8 md:grid-cols-2">
+    <!-- Box Shadow Designer -->
+    <section class="bg-slate-900 p-6 rounded-lg shadow-lg">
+      <h2 class="text-xl font-semibold mb-4">Box‑Shadow Generator</h2>
+      <div class="grid grid-cols-2 gap-4">
+        <label class="flex flex-col">
+          <span class="mb-1">Offset X (px)</span>
+          <input type="number" id="bs-offset-x" class="p-2 rounded bg-slate-800 text-slate-100" />
+        </label>
+        <label class="flex flex-col">
+          <span class="mb-1">Offset Y (px)</span>
+          <input type="number" id="bs-offset-y" class="p-2 rounded bg-slate-800 text-slate-100" />
+        </label>
+        <label class="flex flex-col">
+          <span class="mb-1">Blur Radius (px)</span>
+          <input type="number" id="bs-blur" class="p-2 rounded bg-slate-800 text-slate-100" />
+        </label>
+        <label class="flex flex-col">
+          <span class="mb-1">Spread (px)</span>
+          <input type="number" id="bs-spread" class="p-2 rounded bg-slate-800 text-slate-100" />
+        </label>
+        <label class="flex flex-col col-span-2">
+          <span class="mb-1">Color</span>
+          <input type="color" id="bs-color" class="p-1 rounded bg-slate-800" />
+        </label>
+        <label class="flex flex-col col-span-2">
+          <span class="mb-1">Opacity (0‑1)</span>
+          <input type="range" min="0" max="1" step="0.01" id="bs-opacity" class="w-full" />
+        </label>
+        <label class="flex items-center col-span-2">
+          <input type="checkbox" id="bs-inset" class="mr-2">
+          <span>Inset</span>
+        </label>
+      </div>
+
+      <div class="mt-6 flex flex-col items-center">
+        <div id="bs-preview" class="w-32 h-32 bg-slate-800 rounded flex items-center justify-center text-sm">
+          Preview
+        </div>
+        <pre id="bs-output" class="mt-4 bg-slate-800 p-2 rounded w-full overflow-x-auto text-xs"></pre>
+        <button id="bs-copy" class="mt-2 px-4 py-2 bg-indigo-600 rounded hover:bg-indigo-500">Copy CSS</button>
+      </div>
+    </section>
+
+    <!-- Neon Glow Designer -->
+    <section class="bg-slate-900 p-6 rounded-lg shadow-lg">
+      <h2 class="text-xl font-semibold mb-4">Neon Glow Generator</h2>
+      <div class="grid grid-cols-2 gap-4">
+        <label class="flex flex-col">
+          <span class="mb-1">Glow Size (px)</span>
+          <input type="number" id="glow-size" class="p-2 rounded bg-slate-800 text-slate-100" />
+        </label>
+        <label class="flex flex-col">
+          <span class="mb-1">Color</span>
+          <input type="color" id="glow-color" class="p-1 rounded bg-slate-800" />
+        </label>
+        <label class="flex flex-col col-span-2">
+          <span class="mb-1">Opacity (0‑1)</span>
+          <input type="range" min="0" max="1" step="0.01" id="glow-opacity" class="w-full" />
+        </label>
+      </div>
+
+      <div class="mt-6 flex flex-col items-center">
+        <div id="glow-preview" class="w-32 h-32 bg-slate-800 rounded flex items-center justify-center text-sm">
+          Preview
+        </div>
+        <pre id="glow-output" class="mt-4 bg-slate-800 p-2 rounded w-full overflow-x-auto text-xs"></pre>
+        <button id="glow-copy" class="mt-2 px-4 py-2 bg-indigo-600 rounded hover:bg-indigo-500">Copy CSS</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Utility: convert hex + opacity to rgba
+      const hexToRgba = (hex, opacity) => {
+        let clean = hex.replace('#', '');
+        if (clean.length === 3) {
+          clean = clean.split('').map(c => c + c).join('');
+        }
+        const num = parseInt(clean, 16);
+        const r = (num >> 16) & 255;
+        const g = (num >> 8) & 255;
+        const b = num & 255;
+        return `rgba(${r}, ${g}, ${b}, ${opacity})`;
+      };
+
+      // ---------- Box Shadow ----------
+      const bsInputs = {
+        offsetX: document.getElementById('bs-offset-x'),
+        offsetY: document.getElementById('bs-offset-y'),
+        blur: document.getElementById('bs-blur'),
+        spread: document.getElementById('bs-spread'),
+        color: document.getElementById('bs-color'),
+        opacity: document.getElementById('bs-opacity'),
+        inset: document.getElementById('bs-inset')
+      };
+      const bsPreview = document.getElementById('bs-preview');
+      const bsOutput = document.getElementById('bs-output');
+      const bsCopy = document.getElementById('bs-copy');
+
+      // Prefill sample data
+      bsInputs.offsetX.value = 5;
+      bsInputs.offsetY.value = 5;
+      bsInputs.blur.value = 15;
+      bsInputs.spread.value = 0;
+      bsInputs.color.value = '#ff0000';
+      bsInputs.opacity.value = 0.5;
+      bsInputs.inset.checked = false;
+
+      const updateBoxShadow = () => {
+        const x = bsInputs.offsetX.value;
+        const y = bsInputs.offsetY.value;
+        const blur = bsInputs.blur.value;
+        const spread = bsInputs.spread.value;
+        const color = hexToRgba(bsInputs.color.value, bsInputs.opacity.value);
+        const inset = bsInputs.inset.checked ? 'inset ' : '';
+        const css = `${inset}${x}px ${y}px ${blur}px ${spread}px ${color}`;
+        bsPreview.style.boxShadow = css;
+        bsOutput.textContent = `box-shadow: ${css};`;
+      };
+
+      Object.values(bsInputs).forEach(el => el.addEventListener('input', updateBoxShadow));
+      bsCopy.addEventListener('click', () => {
+        navigator.clipboard.writeText(bsOutput.textContent);
+        bsCopy.textContent = 'Copied!';
+        setTimeout(() => bsCopy.textContent = 'Copy CSS', 1500);
+      });
+      updateBoxShadow();
+
+      // ---------- Neon Glow ----------
+      const glowInputs = {
+        size: document.getElementById('glow-size'),
+        color: document.getElementById('glow-color'),
+        opacity: document.getElementById('glow-opacity')
+      };
+      const glowPreview = document.getElementById('glow-preview');
+      const glowOutput = document.getElementById('glow-output');
+      const glowCopy = document.getElementById('glow-copy');
+
+      // Prefill sample data
+      glowInputs.size.value = 10;
+      glowInputs.color.value = '#00ff99';
+      glowInputs.opacity.value = 0.8;
+
+      const updateGlow = () => {
+        const size = parseInt(glowInputs.size.value, 10) || 0;
+        const rgba = hexToRgba(glowInputs.color.value, glowInputs.opacity.value);
+        // Create multiple layers for neon effect
+        const layers = [0, 1, 2, 3, 4].map(i => {
+          const blur = size * (i + 1);
+          return `0 0 ${blur}px ${rgba}`;
+        }).join(', ');
+        glowPreview.style.boxShadow = layers;
+        glowOutput.textContent = `box-shadow: ${layers};`;
+      };
+
+      Object.values(glowInputs).forEach(el => el.addEventListener('input', updateGlow));
+      glowCopy.addEventListener('click', () => {
+        navigator.clipboard.writeText(glowOutput.textContent);
+        glowCopy.textContent = 'Copied!';
+        setTimeout(() => glowCopy.textContent = 'Copy CSS', 1500);
+      });
+      updateGlow();
+    });
+  </script>
+</body>
+</html>

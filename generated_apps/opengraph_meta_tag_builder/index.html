@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html class="dark">
+<head>
+<meta charset="utf-8">
+<title>OpenGraph Meta Tag Builder</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans p-6">
+<div class="max-w-6xl mx-auto space-y-6">
+<h1 class="text-3xl font-bold bg-gradient-to-r from-indigo-400 to-emerald-400 bg-clip-text text-transparent">OpenGraph Meta Tag Builder</h1>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+<h2 class="text-xl font-semibold mb-4">Input</h2>
+<form id="metaForm" class="space-y-4">
+<div>
+<label class="block font-medium mb-1">Title</label>
+<input type="text" id="title" class="w-full bg-slate-800 border border-slate-700 rounded p-2" />
+</div>
+<div>
+<label class="block font-medium mb-1">Description</label>
+<textarea id="description" rows="3" class="w-full bg-slate-800 border border-slate-700 rounded p-2"></textarea>
+</div>
+<div>
+<label class="block font-medium mb-1">URL</label>
+<input type="url" id="url" class="w-full bg-slate-800 border border-slate-700 rounded p-2" />
+</div>
+<div>
+<label class="block font-medium mb-1">Site Name</label>
+<input type="text" id="siteName" class="w-full bg-slate-800 border border-slate-700 rounded p-2" />
+</div>
+<div>
+<label class="block font-medium mb-1">Image</label>
+<div id="dropZone" class="w-full bg-slate-800 border-2 border-dashed border-slate-700 rounded p-4 text-center cursor-pointer">
+<span class="text-slate-400">Drag & drop image here or click to upload</span>
+<input type="file" id="imageInput" accept="image/*" class="hidden" />
+</div>
+</div>
+<div>
+<label class="block font-medium mb-1">Twitter Card Type</label>
+<select id="twitterCard" class="w-full bg-slate-800 border border-slate-700 rounded p-2">
+<option value="summary_large_image">summary_large_image</option>
+<option value="summary">summary</option>
+</select>
+</div>
+</form>
+<div class="flex space-x-2 mt-4">
+<button id="copyBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded">Copy</button>
+<button id="downloadBtn" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded">Download</button>
+</div>
+</div>
+<div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+<h2 class="text-xl font-semibold mb-4">Generated Meta Tags</h2>
+<pre id="output" class="whitespace-pre-wrap bg-slate-800 p-4 rounded"></pre>
+</div>
+</div>
+</div>
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+const titleInput = document.getElementById('title');
+const descInput = document.getElementById('description');
+const urlInput = document.getElementById('url');
+const siteNameInput = document.getElementById('siteName');
+const imageInput = document.getElementById('imageInput');
+const twitterCardSelect = document.getElementById('twitterCard');
+const outputPre = document.getElementById('output');
+const copyBtn = document.getElementById('copyBtn');
+const downloadBtn = document.getElementById('downloadBtn');
+const dropZone = document.getElementById('dropZone');
+let imageUrl = '';
+
+function generateMeta() {
+const title = titleInput.value;
+const description = descInput.value;
+const url = urlInput.value;
+const siteName = siteNameInput.value;
+const twitterCard = twitterCardSelect.value;
+const ogImage = imageUrl || '';
+const meta = [
+`<meta property="og:title" content="${title}">`,
+`<meta property="og:description" content="${description}">`,
+`<meta property="og:url" content="${url}">`,
+`<meta property="og:site_name" content="${siteName}">`,
+`<meta property="og:image" content="${ogImage}">`,
+`<meta name="twitter:card" content="${twitterCard}">`,
+`<meta name="twitter:title" content="${title}">`,
+`<meta name="twitter:description" content="${description}">`,
+`<meta name="twitter:image" content="${ogImage}">`,
+`<meta name="twitter:site" content="@YourSite">`,
+`<meta property="fb:app_id" content="YOUR_APP_ID">`
+].join('\\n');
+outputPre.textContent = meta;
+}
+
+function handleImageFile(file) {
+if (!file) return;
+const reader = new FileReader();
+reader.onload = function(evt) {
+imageUrl = evt.target.result;
+generateMeta();
+};
+reader.readAsDataURL(file);
+}
+
+imageInput.addEventListener('change', () => handleImageFile(imageInput.files[0]));
+
+dropZone.addEventListener('click', () => imageInput.click());
+
+dropZone.addEventListener('dragover', (e) => {
+e.preventDefault();
+dropZone.classList.add('border-indigo-500');
+});
+
+dropZone.addEventListener('dragleave', () => {
+dropZone.classList.remove('border-indigo-500');
+});
+
+dropZone.addEventListener('drop', (e) => {
+e.preventDefault();
+dropZone.classList.remove('border-indigo-500');
+handleImageFile(e.dataTransfer.files[0]);
+});
+
+titleInput.addEventListener('input', generateMeta);
+descInput.addEventListener('input', generateMeta);
+urlInput.addEventListener('input', generateMeta);
+siteNameInput.addEventListener('input', generateMeta);
+twitterCardSelect.addEventListener('change', generateMeta);
+
+copyBtn.addEventListener('click', () => {
+navigator.clipboard.writeText(outputPre.textContent);
+});
+
+downloadBtn.addEventListener('click', () => {
+const blob = new Blob([outputPre.textContent], {type: 'text/plain'});
+const a = document.createElement('a');
+a.href = URL.createObjectURL(blob);
+a.download = 'meta-tags.html';
+a.click();
+});
+
+titleInput.value = 'Example Site';
+descInput.value = 'This is an example description for the OpenGraph meta tag builder. It demonstrates how to generate meta tags for social media platforms.';
+urlInput.value = 'https://example.com';
+siteNameInput.value = 'Example Site';
+twitterCardSelect.value = 'summary_large_image';
+generateMeta();
+});
+</script>
+</body>
+</html>

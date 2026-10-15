@@ -1,0 +1,74 @@
+[
+  {
+    "name": "Cron Schedule Explainer",
+    "description": "Converts cron expressions into human-readable schedules with calendar previews.",
+    "url": "https://cron-schedule-explainer.vercel.app",
+    "date": "2026-10-15"
+  },
+  {
+    "name": "JWT Token Decoder",
+    "description": "JWT Token Decoder",
+    "url": "https://jwt-token-decoder.vercel.app",
+    "date": "2026-10-15"
+  },
+  {
+    "name": "JWT Decoder & Debugger",
+    "description": "Client-side JSON Web Token decoder to view payload data and verify signatures locally without sending data to a server.",
+    "url": "https://jwt-decoder--debugger.vercel.app",
+    "date": "2026-10-15"
+  },
+  {
+    "name": "Markdown Table Generator",
+    "description": "Visual spreadsheet-like grid that auto-generates formatted Markdown tables for GitHub readmes.",
+    "url": "https://markdown-table-generator.vercel.app",
+    "date": "2026-10-15"
+  },
+  {
+    "name": "Color Palette Extractor",
+    "description": "Upload an image and extract the dominant hex color palette automatically using client-side canvas processing.",
+    "url": "https://color-palette-extractor.vercel.app",
+    "date": "2026-10-15"
+  },
+  {
+    "name": "Bcrypt Hash Generator",
+    "description": "Client-side bcrypt hash generator and verifier for quick password hash testing.",
+    "url": "https://bcrypt-hash-generator.vercel.app",
+    "date": "2026-10-15"
+  },
+  {
+    "name": "Base64 Image Encoder",
+    "description": "Drag and drop images to get the Base64 data URI, or paste a string to see the image preview.",
+    "url": "https://base64-image-encoder.vercel.app",
+    "date": "2026-10-15"
+  },
+  {
+    "name": "Mock JSON API Generator",
+    "description": "Create mock REST API responses by defining a schema and generating arrays of random fake data (names, emails, dates).",
+    "url": "https://mock-json-api-generator.vercel.app",
+    "date": "2026-10-15"
+  },
+  {
+    "name": "Bulk UUID Generator",
+    "description": "One-click bulk generator for v4 UUIDs with copy-to-clipboard functionality.",
+    "url": "https://bulk-uuid-generator.vercel.app",
+    "date": "2026-10-15"
+  },
+  {
+    "name": "Git Ignore Generator",
+    "description": "Searchable checklist of frameworks (Node, Python, React) to instantly generate a combined .gitignore file.",
+    "url": "https://git-ignore-generator.vercel.app",
+    "date": "2026-10-15"
+  },
+  {
+    "name": "HTML Entity Encoder",
+    "description": "Instantly converts special characters into HTML-safe entities and vice versa.",
+    "url": "https://html-entity-encoder.vercel.app",
+    "date": "2026-10-15"
+  },
+  {
+    "name": "Tailwind CSS Gradient Builder",
+    "description": "Visual color picker that generates complex Tailwind CSS gradient class strings.",
+    "url": "https://tailwind-css-gradient-builder.vercel.app",
+    "date": "2026-10-15"
+  }
+]

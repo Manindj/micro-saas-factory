@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CardForge — OpenGraph Meta Tag & Card Builder</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          display: ['"Space Grotesk"', 'sans-serif'],
+          sans: ['Inter', 'system-ui', 'sans-serif'],
+          mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+        },
+        colors: {
+          ink: { 950:'#05070f', 900:'#0a0f1e', 850:'#0d1428', 800:'#111a33', 700:'#1a2547', 600:'#26345f' },
+          brand: { 400:'#818cf8', 500:'#6366f1' },
+        },
+        boxShadow: {
+          glow: '0 0 0 1px rgba(99,102,241,.25), 0 20px 60px -20px rgba(99,102,241,.5)',
+          card: '0 30px 80px -30px rgba(0,0,0,.8)',
+        },
+        keyframes: {
+          floaty: { '0%,100%':{transform:'translateY(0)'}, '50%':{transform:'translateY(-10px)'} },
+          pulseGlow: { '0%,100%':{opacity:.5}, '50%':{opacity:1} },
+          shimmer: { '0%':{backgroundPosition:'-200% 0'}, '100%':{backgroundPosition:'200% 0'} },
+          fadeUp: { '0%':{opacity:0,transform:'translateY(14px)'}, '100%':{opacity:1,transform:'translateY(0)'} },
+          spinSlow: { '0%':{transform:'rotate(0)'}, '100%':{transform:'rotate(360deg)'} },
+        },
+        animation: {
+          floaty: 'floaty 6s ease-in-out infinite',
+          pulseGlow: 'pulseGlow 3s ease-in-out infinite',
+          shimmer: 'shimmer 2.5s linear infinite',
+          fadeUp: 'fadeUp .5s ease both',
+          spinSlow: 'spinSlow 14s linear infinite',
+        }
+      }
+    }
+  }
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  html { scroll-behavior: smooth; }
+  body { background:
+    radial-gradient(1200px 600px at 15% -10%, rgba(99,102,241,.18), transparent 60%),
+    radial-gradient(1000px 500px at 100% 0%, rgba(16,185,129,.12), transparent 55%),
+    radial-gradient(900px 500px at 50% 120%, rgba(56,189,248,.10), transparent 60%),
+    #05070f;
+  }
+  .grid-bg {
+    background-image:
+      linear-gradient(rgba(148,163,184,.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148,163,184,.05) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+  }
+  .noise::after {
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:1; opacity:.035;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .glass { background: rgba(13,20,40,.6); backdrop-filter: blur(14px); border:1px solid rgba(148,163,184,.12); }
+  .glass-strong { background: rgba(10,15,30,.82); backdrop-filter: blur(18px); border:1px solid rgba(148,163,184,.14); }
+  .ring-focus:focus { outline:none; box-shadow:0 0 0 2px rgba(99,102,241,.55); border-color:rgba(99,102,241,.7); }
+  .scroll-thin::-webkit-scrollbar { width:10px; height:10px; }
+  .scroll-thin::-webkit-scrollbar-track { background:transparent; }
+  .scroll-thin::-webkit-scrollbar-thumb { background:rgba(148,163,184,.22); border-radius:999px; border:2px solid transparent; background-clip:padding-box; }
+  .scroll-thin::-webkit-scrollbar-thumb:hover { background:rgba(148,163,184,.4); background-clip:padding-box; }
+  .tok-tag { color:#7dd3fc; }
+  .tok-attr { color:#c4b5fd; }
+  .tok-str { color:#6ee7b7; }
+  .tok-punc { color:#64748b; }
+  .tok-comment { color:#64748b; font-style:italic; }
+  .tok-key { color:#fbbf24; }
+  .tok-bool { color:#f472b6; }
+  .tok-num { color:#fca5a5; }
+  .tok-plain { color:#e2e8f0; }
+  .tok-punct { color:#94a3b8; }
+  .tok-comment2 { color:#64748b; font-style:italic; }
+  .tok-plain2 { color:#e2e8f0; }
+  .tok-plain3 { color:#e2e8f0; }
+  .tok-plain4 { color:#e2e8f0; }
+  .tok-plain5 { color:#e2e8f0; }
+  .tok-plain6 { color:#e2e8f0; }
+  .tok-plain7 { color:#e2e8f0; }
+  .tok-plain8 { color:#e2e8f0; }
+  .tok-plain9 { color:#e2e8f0; }
+  .tok-plain10 { color:#e2e8f0; }
+  .tok-plain11 { color:#e2e8f0; }
+  .tok-plain12 { color:#e2e8f0; }
+  .tok-plain13 { color:#e2e8f0; }
+  .tok-plain14 { color:#e2e8f0; }
+  .tok-plain15 { color:#e2e8f0; }
+  .tok-plain16 { color:#e2e8f0; }
+  .tok-plain17 { color:#e2e8f0; }
+  .tok-plain18 { color:#e2e8f0; }
+  .tok-plain19 { color:#e2e8f0; }
+  .tok-plain20 { color:#e2e8f0; }
+  .tok-plain21 { color:#e2e8f0; }
+  .tok-plain22 { color:#e2e8f0; }
+  .tok-plain23 { color:#e2e8f0; }
+  .tok-plain24 { color:#e2e8f0; }
+  .tok-plain25 { color:#e2e8f0; }
+  .tok-plain26 { color:#e2e8f0; }
+  .tok-plain27 { color:#e2e8f0; }
+  .tok-plain28 { color:#e2e8f0; }
+  .tok-plain29 { color:#e2e8f0; }
+  .tok-plain30 { color:#e2e8f0; }
+  .tok-plain31 { color:#e2e8f0; }
+  .tok-plain32 { color:#e2e8f0; }
+  .tok-plain33 { color:#e2e8f0; }
+  .tok-plain34 { color:#e2e8f0; }
+  .tok-plain35 { color:#e2e8f0; }
+  .tok-plain36 { color:#e2e8f0; }
+  .tok-plain37 { color:#e2e8f0; }
+  .tok-plain38 { color:#e2e8f0; }
+  .tok-plain39 { color:#e2e8f0; }
+  .tok-plain40 { color:#e2e8f0; }
+  .tok-plain41 { color:#e2e8f0; }
+  .tok-plain42 { color:#e2e8f0; }
+  .tok-plain43 { color:#e2e8f0; }
+  .tok-plain44 { color:#e2e8f0; }
+  .tok-plain45 { color:#e2e8f0; }
+  .tok-plain46 { color:#e2e8f0; }
+  .tok-plain47 { color:#e2e8f0; }
+  .tok-plain48 { color:#e2e8f0; }
+  .tok-plain49 { color:#e2e8f0; }
+  .tok-plain50 { color:#e2e8f0; }
+  .tok-plain51 { color:#e2e8f0; }
+  .tok-plain52 { color:#e2e8f0; }
+  .tok-plain53 { color:#e2e8f0; }
+  .tok-plain54 { color:#e2e8f0; }
+  .tok-plain55 { color:#e2e8f0; }
+  .tok-plain56 { color:#e2e8f0; }
+  .tok-plain57 { color:#e2e8f0; }
+  .tok-plain58 { color:#e2e8f0; }
+  .tok-plain59 { color:#e2e8f0; }
+  .tok-plain60 { color:#e2e8f0; }
+  .tok-plain61 { color:#e2e8f0; }
+  .tok-plain62 { color:#e2e8f0; }
+  .tok-plain63 { color:#e2e8f0; }
+  .tok-plain64 { color:#e2e8f0; }
+  .tok-plain65 { color:#e2e8f0; }
+  .tok-plain66 { color:#e2e8f0; }
+  .tok-plain67 { color:#e2e8f0; }
+  .tok-plain68 { color:#e2e8f0; }
+  .tok-plain69 { color:#e2e8f0; }
+  .tok-plain70 { color:#e2e8f0; }
+  .tok-plain71 { color:#e2e8f0; }
+  .tok-plain72 { color:#e2e8f0; }
+  .tok-plain73 { color:#e2e8f0; }
+  .tok-plain74 { color:#e2e8f0; }
+  .tok-plain75 { color:#e2e8f0; }
+  .tok-plain76 { color:#e2e8f0; }
+  .tok-plain77 { color:#e2e8f0; }
+  .tok-plain78 { color:#e2e8f0; }
+  .tok-plain79 { color:#e2e8f0; }
+  .tok-plain80 { color:#e2e8f0; }
+  .tok-plain81 { color:#e2e8f0; }
+  .tok-plain82 { color:#e2e8f0; }
+  .tok-plain83 { color:#e2e8f0; }
+  .tok-plain84 { color:#e2e8f0; }
+  .tok-plain85 { color:#e2e8f0; }
+  .tok-plain86 { color:#e2e8f0; }
+  .tok-plain87 { color:#e2e8f0; }
+  .tok-plain88 { color:#e2e8f0; }
+  .tok-plain89 { color:#e2e8f0; }
+  .tok-plain90 { color:#e2e8f0; }
+  .tok-plain91 { color:#e2e8f0; }
+  .tok-plain92 { color:#e2e8f0; }
+  .tok-plain93 { color:#e2e8f0; }
+  .tok-plain94 { color:#e2e8f0; }
+  .tok-plain95 { color:#e2e8f0; }
+  .tok-plain96 { color:#e2e8f0; }
+  .tok-plain97 { color:#e2e8f0; }
+  .tok-plain98 { color:#e2e8f0; }
+  .tok-plain99 { color:#e2e8f0; }
+  .tok-plain100 { color:#e2e8f0; }
+  .tok-plain101 { color:#e2e8f0; }
+  .tok-plain102 { color:#e2e8f0; }
+  .tok-plain103 { color:#e2e8f0; }
+  .tok-plain104 { color:#e2e8f0; }
+  .tok-plain105 { color:#e2e8f0; }
+  .tok-plain106 { color:#e2e8f0; }
+  .tok-plain107 { color:#e2e8f0; }
+  .tok-plain108 { color:#e2e8f0; }
+  .tok-plain109 { color:#e2e8f0; }
+  .tok-plain110 { color:#e2e8f0; }
+  .tok-plain111 { color:#e2e8f0; }
+  .tok-plain112 { color:#e2e8f0; }
+  .tok-plain113 { color:#e2e8f0; }
+  .tok-plain114 { color:#e2e8f0; }
+  .tok-plain115 { color:#e2e8f0; }
+  .tok-plain116 { color:#e2e8f0; }
+  .tok-plain117 { color:#e2e8f0; }
+  .tok-plain118 { color:#e2e8f0; }
+  .tok-plain119 { color:#e2e8f0; }
+  .tok-plain120 { color:#e2e8f0; }
+  .tok-plain121 { color:#e2e8f0; }
+  .tok-plain122 { color:#e2e8f0; }
+  .tok-plain123 { color:#e2e8f0; }
+  .tok-plain124 { color:#e2e8f0; }
+  .tok-plain125 { color:#e2e8f0; }

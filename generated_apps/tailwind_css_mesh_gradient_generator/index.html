@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Tailwind Mesh Gradient Generator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body {font-family: 'Inter', sans-serif;}
+  .mono {font-family: 'JetBrains Mono', monospace;}
+  .glass {backdrop-filter: blur(10px); background: rgba(0,0,0,0.2);}
+</style>
+</head>
+<body class="bg-slate-950 text-slate-100">
+
+<!-- Header -->
+<header class="sticky top-0 z-50 glass flex items-center justify-between px-6 py-4 border-b border-slate-800">
+  <div class="flex items-center gap-3">
+    <div class="w-8 h-8 bg-indigo-600 rounded-full flex items-center justify-center text-white font-mono text-xs">TG</div>
+    <h1 class="text-xl font-semibold gradient-text">Tailwind Mesh Gradient Generator</h1>
+  </div>
+  <span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-mono text-xs">● 100% Local</span>
+</header>
+
+<!-- Hero -->
+<section class="py-12 px-6 text-center">
+  <h2 class="text-4xl font-bold gradient-text mb-4">Create Stunning Mesh Gradients</h2>
+  <p class="text-lg text-slate-300 mb-8">Generate beautiful multi-color gradients and get ready-to-use Tailwind CSS classes instantly.</p>
+  <div class="flex justify-center gap-8 text-sm">
+    <div>
+      <span id="colorCount" class="font-semibold text-indigo-400">3</span> Colors
+    </div>
+    <div>
+      <span id="gradientLength" class="font-semibold text-indigo-400">Linear</span> Gradient
+    </div>
+  </div>
+</section>
+
+<!-- Workbench -->
+<section class="px-6 pb-12">
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- Input Panel -->
+    <div class="bg-slate-900/90 border border-slate-800 shadow-xl rounded-2xl p-6">
+      <h3 class="text-lg font-semibold mb-4">Gradient Settings</h3>
+      <div class="space-y-4">
+        <div>
+          <label class="block mb-1 font-medium">Color 1</label>
+          <input type="color" id="color1" value="#4f46e5" class="bg-slate-950 border border-slate-800 text-slate-200 font-mono text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 rounded-xl p-4 w-full">
+        </div>
+        <div>
+          <label class="block mb-1 font-medium">Color 2</label>
+          <input type="color" id="color2" value="#60a5fa" class="bg-slate-950 border border-slate-800 text-slate-200 font-mono text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 rounded-xl p-4 w-full">
+        </div>
+        <div>
+          <label class="block mb-1 font-medium">Color 3</label>
+          <input type="color" id="color3" value="#34d399" class="bg-slate-950 border border-slate-800 text-slate-200 font-mono text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 rounded-xl p-4 w-full">
+        </div>
+        <div>
+          <label class="block mb-1 font-medium">Additional Colors</label>
+          <input type="range" id="extraColors" min="0" max="3" value="0" class="w-full">
+          <div class="text-sm text-slate-400 mt-1">Add up to 3 more colors</div>
+        </div>
+        <div>
+          <label class="block mb-1 font-medium">Angle</label>
+          <input type="range" id="angle" min="0" max="360" value="90" class="w-full">
+          <div class="text-sm text-slate-400 mt-1" id="angleValue">90°</div>
+        </div>
+        <button id="generateBtn" class="primary-btn w-full mt-4">Generate Gradient</button>
+      </div>
+    </div>
+
+    <!-- Preview Panel -->
+    <div class="lg:col-span-2 bg-slate-900/90 border border-slate-800 shadow-xl rounded-2xl p-6 flex flex-col gap-6">
+      <h3 class="text-lg font-semibold">Preview</h3>
+      <div id="preview" class="h-64 rounded-2xl border border-slate-800 flex items-center justify-center text-slate-400 font-mono">Gradient Preview</div>
+
+      <h3 class="text-lg font-semibold">Generated Tailwind CSS</h3>
+      <pre id="code" class="bg-slate-950 border border-slate-800 rounded-2xl p-4 overflow-auto mono">/* Tailwind CSS classes will appear here */</pre>
+      <div class="flex gap-3">
+        <button id="copyBtn" class="primary-btn">Copy <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m-6-8h6M5 6h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2z" /></svg></button>
+        <button id="downloadBtn" class="secondary-btn">Download CSS</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Toast -->
+<div id="toast" class="fixed bottom-4 right-4 bg-indigo-600 text-white px-4 py-2 rounded-xl shadow-lg hidden">Copied to Clipboard!</div>
+
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+  const colorInputs = [document.getElementById('color1'), document.getElementById('color2'), document.getElementById('color3')];
+  const extraColorsSlider = document.getElementById('extraColors');
+  const angleSlider = document.getElementById('angle');
+  const angleValue = document.getElementById('angleValue');
+  const generateBtn = document.getElementById('generateBtn');
+  const preview = document.getElementById('preview');
+  const codeBlock = document.getElementById('code');
+  const copyBtn = document.getElementById('copyBtn');
+  const downloadBtn = document.getElementById('downloadBtn');
+  const toast = document.getElementById('toast');
+  const colorCountSpan = document.getElementById('colorCount');
+
+  function updateAngle() {
+    angleValue.textContent = angleSlider.value + '°';
+  }
+
+  function generateGradient() {
+    const colors = colorInputs.map(inp => inp.value);
+    const extra = parseInt(extraColorsSlider.value);
+    for (let i = 0; i < extra; i++) {
+      colors.push('#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0'));
+    }
+    const angle = angleSlider.value;
+    const gradient = `linear-gradient(${angle}deg, ${colors.join(', ')})`;
+    preview.style.background = gradient;
+    preview.textContent = '';
+
+    // Tailwind CSS classes (first three colors)
+    const twClasses = `bg-gradient-to-r from-${hexToTailwind(colors[0])} via-${hexToTailwind(colors[1])} to-${hexToTailwind(colors[2])}`;
+    const cssCode = `/* Tailwind CSS Classes */\n${twClasses}\n\n/* CSS Gradient */\nbackground: ${gradient};`;
+    codeBlock.textContent = cssCode;
+
+    colorCountSpan.textContent = colors.length;
+  }
+
+  function hexToTailwind(hex) {
+    // Simplified mapping: use nearest Tailwind color name if matches, else fallback to custom
+    const map = {
+      '#4f46e5': 'indigo-600',
+      '#60a5fa': 'sky-400',
+      '#34d399': 'emerald-400',
+      '#f43f5e': 'rose-500',
+      '#f97316': 'orange-500',
+      '#f59e0b': 'amber-500',
+      '#10b981': 'emerald-500',
+      '#3b82f6': 'blue-500',
+      '#8b5cf6': 'purple-500',
+      '#ec4899': 'pink-500'
+    };
+    return map[hex.toLowerCase()] || 'custom';
+  }
+
+  function copyToClipboard() {
+    navigator.clipboard.writeText(codeBlock.textContent).then(() => {
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 2000);
+    });
+  }
+
+  function downloadCSS() {
+    const blob = new Blob([codeBlock.textContent], {type: 'text/css'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'gradient.css';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  angleSlider.addEventListener('input', updateAngle);
+  generateBtn.addEventListener('click', generateGradient);
+  copyBtn.addEventListener('click', copyToClipboard);
+  downloadBtn.addEventListener('click', downloadCSS);
+
+  // Initial generation
+  generateGradient();
+});
+</script>
+</body>
+</html>

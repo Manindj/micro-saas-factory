@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html class="dark">
+<head>
+  <meta charset="UTF-8">
+  <title>Cron Schedule Explainer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Human‑readable description -->
+  <script src="https://unpkg.com/cronstrue@latest/dist/cronstrue.min.js"></script>
+  <!-- Cron parsing for next run dates -->
+  <script src="https://unpkg.com/cron-parser@latest/dist/cronstrue.min.js"></script>
+  <script src="https://unpkg.com/cron-parser@latest/dist/cron-parser.min.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans p-6">
+  <div class="max-w-6xl mx-auto space-y-6">
+
+    <!-- Header -->
+    <h1 class="text-3xl font-bold bg-gradient-to-r from-indigo-400 to-emerald-400 bg-clip-text text-transparent">
+      Cron Schedule Explainer
+    </h1>
+
+    <!-- Input Card -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+      <h2 class="text-xl font-semibold mb-4">Enter Cron Expression</h2>
+
+      <!-- Drag‑and‑Drop Area -->
+      <div id="dropzone"
+           class="border-2 border-dashed border-slate-600 rounded-lg p-8 text-center cursor-pointer hover:border-slate-400 transition-colors">
+        <p class="mb-2">Drag &amp; drop a .txt file with a cron expression, or click to select.</p>
+        <input type="file" id="fileInput" accept=".txt" class="hidden">
+      </div>
+
+      <!-- Textarea Editor -->
+      <textarea id="cronInput"
+                class="w-full h-24 mt-4 p-3 bg-slate-800 border border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
+                placeholder="e.g., 0 9 * * MON-FRI"></textarea>
+    </div>
+
+    <!-- Output Card -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+      <h2 class="text-xl font-semibold mb-4">Explanation &amp; Upcoming Runs</h2>
+      <pre id="output"
+           class="whitespace-pre-wrap bg-slate-800 p-4 rounded-lg overflow-auto min-h-[150px]"></pre>
+
+      <div class="mt-4 flex gap-4">
+        <button id="copyBtn"
+                class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 rounded-lg transition-colors">
+          Copy to Clipboard
+        </button>
+        <button id="downloadBtn"
+                class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 rounded-lg transition-colors">
+          Download .txt
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      const cronInput = document.getElementById('cronInput');
+      const output = document.getElementById('output');
+      const copyBtn = document.getElementById('copyBtn');
+      const downloadBtn = document.getElementById('downloadBtn');
+      const dropzone = document.getElementById('dropzone');
+      const fileInput = document.getElementById('fileInput');
+
+      // Sample data on load
+      cronInput.value = '0 9 * * MON-FRI';
+      updateOutput();
+
+      // Update output whenever the textarea changes
+      cronInput.addEventListener('input', updateOutput);
+
+      // Copy to clipboard
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(output.textContent);
+          copyBtn.textContent = 'Copied!';
+          setTimeout(() => copyBtn.textContent = 'Copy to Clipboard', 1500);
+        } catch (e) {
+          console.error('Copy failed', e);
+        }
+      });
+
+      // Download as .txt
+      downloadBtn.addEventListener('click', () => {
+        const blob = new Blob([output.textContent], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'cron-explanation.txt';
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      // Drag‑and‑Drop handling
+      dropzone.addEventListener('click', () => fileInput.click());
+
+      dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropzone.classList.add('border-indigo-500');
+      });
+
+      dropzone.addEventListener('dragleave', () => {
+        dropzone.classList.remove('border-indigo-500');
+      });
+
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('border-indigo-500');
+        const file = e.dataTransfer.files[0];
+        if (file) readFile(file);
+      });
+
+      fileInput.addEventListener('change', () => {
+        if (fileInput.files[0]) readFile(fileInput.files[0]);
+      });
+
+      function readFile(file) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          cronInput.value = reader.result.trim();
+          updateOutput();
+        };
+        reader.readAsText(file);
+      }
+
+      // Core logic: generate description & next runs
+      function updateOutput() {
+        const expr = cronInput.value.trim();
+        if (!expr) {
+          output.textContent = 'Please enter a cron expression.';
+          return;
+        }
+
+        let description = '';
+        try {
+          description = cronstrue.toString(expr, { use24HourTimeFormat: true });
+        } catch (e) {
+          description = 'Invalid cron expression.';
+        }
+
+        let nextRuns = '';
+        try {
+          const interval = cronParser.parseExpression(expr);
+          const dates = [];
+          for (let i = 0; i < 5; i++) {
+            dates.push(interval.next().toString());
+          }
+          nextRuns = dates.map((d, i) => `${i + 1}. ${d}`).join('\n');
+        } catch (e) {
+          nextRuns = 'Could not compute upcoming runs.';
+        }
+
+        output.textContent = [
+          `Cron: ${expr}`,
+          '',
+          `Description: ${description}`,
+          '',
+          'Next 5 runs:',
+          nextRuns
+        ].join('\n');
+      }
+    });
+  </script>
+</body>
+</html>
