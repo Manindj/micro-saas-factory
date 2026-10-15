@@ -70,5 +70,35 @@
     "description": "Visual color picker that generates complex Tailwind CSS gradient class strings.",
     "url": "https://tailwind-css-gradient-builder.vercel.app",
     "date": "2026-10-15"
+  },
+  {
+    "name": "Ask HN: CAD for wood working with LLM support?",
+    "description": "I\u2019m a hobbyist woodworker. I manually design simple things in Shapr3d with a lot of patience when I build things. I wonder in the time of LLMs if there is an effective way to accelerate the 3D model design using AI.. Anybody tried using AI to model w",
+    "url": "https://ask-hn-cad-for-wood-working-wi.vercel.app",
+    "date": "2026-10-15"
+  },
+  {
+    "name": "Ask HN: Apple HomeView. What problem is Apple Home solving?",
+    "description": "I love Apple. I still think its the company that makes the most interesting products in the market. It seems to me that all new Apple Home ecosystem products are well designed and useful. It would be nice to have them. But I do not need any of them, ",
+    "url": "https://ask-hn-apple-homeview-what-pro.vercel.app",
+    "date": "2026-10-15"
+  },
+  {
+    "name": "Ask HN: Did you 'invest' in NFTs or memecoins?",
+    "description": "5 years ago there was a lot of talk, even on here, of getting rich from NFTs and memecoins, discussing airdrops etc. Bored Ape Yacht Club and the like.<p>I was just wondering what happened to those, particularly NFTs of &#x27;digital collectibles&#x2",
+    "url": "https://ask-hn-did-you-invest-in-nfts-.vercel.app",
+    "date": "2026-10-15"
+  },
+  {
+    "name": "Ask HN: Do you want a router that has DD-WRT pre-installed?",
+    "description": "I sometimes run across comments where someone says they want an open-source router. I wonder if this is a viable idea for someone to start as a small company. What makes me hesitant is that, first, it looks like this already exists in several wireles",
+    "url": "https://ask-hn-do-you-want-a-router-th.vercel.app",
+    "date": "2026-10-15"
+  },
+  {
+    "name": "Ask HN: Are you hesitant to install vibe-coded apps?",
+    "description": "The thing is in the past there can be supply chain attacks but when its an actual programmer creating the software there is at least a chance for them to notice if something is up.<p>But if the app is not even created by a programmer whats stopping p",
+    "url": "https://ask-hn-are-you-hesitant-to-ins.vercel.app",
+    "date": "2026-10-15"
   }
 ]
