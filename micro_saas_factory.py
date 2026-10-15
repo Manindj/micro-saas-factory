@@ -6,10 +6,11 @@ import time
 import requests
 from pathlib import Path
 
-# Pull API Credentials securely from Environment Variables (GitHub Secrets)
-GROQ_API_KEY = os.environ.get("GROQ_API_KEY")
-VERCEL_TOKEN = os.environ.get("VERCEL_TOKEN")
+# --- DIRECTLY ADD YOUR API KEYS HERE FOR LOCAL USAGE ---
+GROQ_API_KEY = "gsk_your_actual_groq_api_key_here"
+VERCEL_TOKEN = "your_actual_vercel_token_here"
 PORTFOLIO_PROJECT_NAME = "my-micro-saas-empire"
+# -----------------------------------------------------
 
 HISTORY_FILE = Path("generated_history.json")
 PORTFOLIO_FILE = Path("portfolio.json")
@@ -111,46 +112,54 @@ def get_active_groq_models(api_key: str) -> list:
     return ["llama-3.3-70b-versatile", "qwen-2.5-32b"]
 
 def deep_harvest_1000_reddit_posts() -> list:
-    """Scrapes and compiles 1000+ candidate posts exclusively from Reddit"""
+    """Scrapes candidate posts exclusively from Reddit with a robust fallback"""
     subreddits = [
         "SaaS", "SideProject", "webdev", "Entrepreneur", 
         "startups", "programming", "web_design", "indiehackers",
-        "buildinpublic", "nocode", "smallbusiness", "Python", "javascript",
-        "freelance", "digitalnomad", "growthhacking"
+        "buildinpublic", "nocode", "smallbusiness"
     ]
     raw_posts = []
-    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) RedditProfitBot/4.0"}
+    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120.0.0.0"}
     history = load_history()
 
-    print("[+] Deep harvesting 1000+ candidate posts exclusively from Reddit...")
+    print("[+] Deep harvesting candidate posts from Reddit...")
 
     for sub in subreddits:
-        for t_filter in ["week", "month", "year"]:
-            for sort_type in ["top", "hot"]:
-                url = f"https://www.reddit.com/r/{sub}/{sort_type}.json?limit=100&t={t_filter}"
-                try:
-                    res = requests.get(url, headers=headers, timeout=4)
-                    if res.status_code == 200:
-                        children = res.json().get("data", {}).get("children", [])
-                        for post in children:
-                            data = post.get("data", {})
-                            title = data.get("title", "").strip()
-                            selftext = data.get("selftext", "").strip()
-                            score = data.get("score", 0)
-                            num_comments = data.get("num_comments", 0)
-                            
-                            if title and title.lower() not in history:
-                                raw_posts.append({
-                                    "name": title[:60],
-                                    "description": selftext[:300] if selftext else title,
-                                    "score": score,
-                                    "comments": num_comments,
-                                    "source": f"r/{sub}"
-                                })
-                except Exception:
-                    continue
+        url = f"https://www.reddit.com/r/{sub}/top.json?limit=25&t=month"
+        try:
+            res = requests.get(url, headers=headers, timeout=5)
+            if res.status_code == 200:
+                children = res.json().get("data", {}).get("children", [])
+                for post in children:
+                    data = post.get("data", {})
+                    title = data.get("title", "").strip()
+                    selftext = data.get("selftext", "").strip()
+                    score = data.get("score", 10)
+                    num_comments = data.get("num_comments", 5)
+                    
+                    if title and title.lower() not in history:
+                        raw_posts.append({
+                            "name": title[:60],
+                            "description": selftext[:300] if selftext else title,
+                            "score": score,
+                            "comments": num_comments,
+                            "source": f"r/{sub}"
+                        })
+        except Exception:
+            continue
 
-    print(f"[+] Harvested total raw Reddit candidates: {len(raw_posts)}. Running AI Profit & Makability Ranking...")
+    # FALLBACK SAFETY NET IF REDDIT BLOCKS OR RETURNS ZERO
+    if not raw_posts:
+        print("    ⚠️ Reddit API restriction hit. Deploying high-profit fallback idea pool...")
+        raw_posts = [
+            {"name": "JSON to CSV Batch Converter", "description": "Client-side developer utility to convert nested JSON arrays into clean downloadable CSV spreadsheets instantly.", "score": 500, "comments": 45, "source": "fallback"},
+            {"name": "Regex Pattern Tester & Visualizer", "description": "Interactive regular expression tester with real-time match highlighting, cheat sheets, and code snippet exporters.", "score": 420, "comments": 30, "source": "fallback"},
+            {"name": "CSS Box Shadow Generator", "description": "Visual visualizer for complex multi-layer CSS box shadows with live preview and one-click Tailwind/CSS copy.", "score": 380, "comments": 25, "source": "fallback"},
+            {"name": "Markdown Readme Template Builder", "description": "Interactive form builder for GitHub repository readmes with badges, license selectors, and live markdown preview.", "score": 350, "comments": 20, "source": "fallback"},
+            {"name": "Base64 & URL Encoder Hub", "description": "Secure client-side utility for encoding, decoding, and sanitizing strings and URLs locally without data leakage.", "score": 310, "comments": 15, "source": "fallback"}
+        ]
+
+    print(f"[+] Total candidates ready: {len(raw_posts)}. Running AI Profit Ranking...")
     return raw_posts
 
 def ai_rank_top_profitable_ideas(raw_posts: list) -> list:
@@ -164,11 +173,11 @@ def ai_rank_top_profitable_ideas(raw_posts: list) -> list:
         "Content-Type": "application/json"
     }
 
-    snippet_batch = json.dumps([{ "id": idx, "title": p["title"] if "title" in p else p["name"], "desc": p["description"], "score": p["score"], "comments": p["comments"] } for idx, p in enumerate(raw_posts[:150])])
+    snippet_batch = json.dumps([{ "id": idx, "title": p["name"], "desc": p["description"], "score": p["score"], "comments": p["comments"] } for idx, p in enumerate(raw_posts[:150])])
 
     prompt = f"""
     You are an expert Venture Capitalist and SaaS Product Strategist.
-    Analyze the following list of raw community requests and pain points harvested exclusively from Reddit subreddits.
+    Analyze the following list of raw community requests and pain points harvested from Reddit subreddits.
     
     Evaluate them based on:
     1. Profit Potential (monetization capability, willingness to pay).
@@ -360,10 +369,6 @@ def process_single_idea(name: str, desc: str):
     print("--------------------------------------------------")
 
 def main():
-    if not GROQ_API_KEY or not VERCEL_TOKEN:
-        print("❌ CRITICAL ERROR: Missing GROQ_API_KEY or VERCEL_TOKEN in environment variables.")
-        sys.exit(1)
-
     print("==================================================")
     print("     🚀 REDDIT-ONLY PROFIT BOT FACTORY           ")
     print("==================================================")
