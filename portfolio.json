@@ -1,1 +1,32 @@
-[]
+[
+  {
+    "name": "Ask HN: Demonstrating Skills When Everything Is a Prompt",
+    "description": "I used to (and sometimes still do) love really thinking about a problem - pen and paper, whiteboards, thinking on the tornado throne, you name it.<p>And before AI, the projects I came up with might not have been the BEST or life-changing but they wer",
+    "url": "https://ask-hn-demonstrating-skills-wh.vercel.app",
+    "date": "2026-10-15"
+  },
+  {
+    "name": "Tell HN: Remember to migrate away from .name domain",
+    "description": "If you have a third.level.name domain, it&#x27;ll get permanently expunged next year. Have you successfully taken steps to migrate away? Did you move to a standard .com domain, or are you taking your chances with another .tld?<p>Personally, I&#x27;m ",
+    "url": "https://tell-hn-remember-to-migrate-aw.vercel.app",
+    "date": "2026-10-15"
+  },
+  {
+    "name": "Tell HN: Don't mass spam employers with LLM generated emails",
+    "description": "If you&#x27;re looking for a job, do -not- have Claude bulk email every company on &quot;Who&#x27;s Hiring&quot;.<p>These things all look the same and your message is just going to get marked spam.<p>For example, it&#x27;s painfully obvious that our ",
+    "url": "https://tell-hn-dont-mass-spam-employe.vercel.app",
+    "date": "2026-10-15"
+  },
+  {
+    "name": "Ask HN: Where has creativity in software gone?",
+    "description": "I sometimes read Show HN, and there is literally no creativity at all: note-taker app after note-taker clone. Everyone is essentially looking at what\u2019s already there, and they say, \u201cWhy can\u2019t I create the exact same product, but worse, and add an AI ",
+    "url": "https://ask-hn-where-has-creativity-in.vercel.app",
+    "date": "2026-10-15"
+  },
+  {
+    "name": "Domain Health",
+    "description": "We have WorkOS and are sending out activation emails for our beta product. They activation email (with the link) ends up in spam. We&#x27;ve tried so many different combos (plain text vs. html, vs. no hyperlink), and it seems like anything with a lin",
+    "url": "https://domain-health.vercel.app",
+    "date": "2026-10-15"
+  }
+]
