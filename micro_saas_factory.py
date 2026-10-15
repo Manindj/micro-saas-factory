@@ -108,10 +108,37 @@ def get_active_groq_models(api_key: str) -> list:
         pass
     return ["llama-3.3-70b-versatile", "qwen-2.5-32b"]
 
+def scrape_hacker_news() -> list:
+    ideas = []
+    history = load_history()
+    print("[+] Scanning Hacker News (Ask HN / Show HN) for developer tool ideas...")
+    try:
+        top_stories_url = "https://hacker-news.firebaseio.com/v0/askstories.json"
+        res = requests.get(top_stories_url, timeout=5)
+        if res.status_code == 200:
+            story_ids = res.json()[:20] # Check top 20 Ask HN posts
+            for s_id in story_ids:
+                item_url = f"https://hacker-news.firebaseio.com/v0/item/{s_id}.json"
+                item_res = requests.get(item_url, timeout=3)
+                if item_res.status_code == 200:
+                    data = item_res.json()
+                    title = data.get("title", "").strip()
+                    text = data.get("text", "").strip()
+                    if title and title.lower() not in history:
+                        if not any(i['name'] == title[:60] for i in ideas):
+                            ideas.append({
+                                "name": title[:60],
+                                "description": text[:250] if text else title
+                            })
+    except Exception as e:
+        print(f"    ⚠️ Hacker News scan notice: {e}")
+    return ideas
+
 def scrape_reddit_pain_points() -> list:
     subreddits = [
         "SaaS", "SideProject", "webdev", "Entrepreneur", 
-        "startups", "programming", "web_design", "indiehackers"
+        "startups", "programming", "web_design", "indiehackers",
+        "buildinpublic", "nocode", "smallbusiness"
     ]
     ideas = []
     headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) MicroSaaSFactory/2.0"}
@@ -121,7 +148,7 @@ def scrape_reddit_pain_points() -> list:
     
     for sub in subreddits:
         for time_filter in ["day", "week"]:
-            url = f"https://www.reddit.com/r/{sub}/top.json?limit=50&t={time_filter}"
+            url = f"https://www.reddit.com/r/{sub}/top.json?limit=30&t={time_filter}"
             try:
                 res = requests.get(url, headers=headers, timeout=5)
                 if res.status_code == 200:
@@ -151,6 +178,12 @@ def scrape_reddit_pain_points() -> list:
             except Exception:
                 continue
 
+    # Merge Hacker News ideas into the pool
+    hn_ideas = scrape_hacker_news()
+    for hni in hn_ideas:
+        if hni["name"].lower() not in history:
+            ideas.append(hni)
+
     ideas = sorted(ideas, key=lambda x: len(x['description']), reverse=True)
 
     fallback_pool = [
@@ -162,10 +195,10 @@ def scrape_reddit_pain_points() -> list:
     ]
 
     for fb in fallback_pool:
-        if fb["name"].lower() not in history and len(ideas) < 10:
+        if fb["name"].lower() not in history and len(ideas) < 15:
             ideas.append(fb)
 
-    return ideas[:10]
+    return ideas[:15]
 
 def generate_app_via_groq(idea_name: str, idea_description: str) -> str:
     target_url = clean_url("https://api.groq.com/openai/v1/chat/completions")
@@ -332,14 +365,17 @@ def main():
     ideas = scrape_reddit_pain_points()
 
     if "--auto" in sys.argv:
-        print("\n🤖 RUNNING IN CLOUD AUTOMATION MODE...")
+        print("\n🤖 RUNNING IN CLOUD AUTOMATION MODE (BUILDING TOP 5 IDEAS)...")
         if ideas:
-            item = ideas[0]
-            try:
-                process_single_idea(item["name"], item["description"])
-                build_and_deploy_portfolio_hub()
-            except Exception as e:
-                print(f"❌ Failed to process '{item['name']}': {e}")
+            # Build up to the top 5 unique ideas per automated run
+            target_batch = ideas[:5]
+            for item in target_batch:
+                try:
+                    process_single_idea(item["name"], item["description"])
+                    time.sleep(3)
+                except Exception as e:
+                    print(f"❌ Failed to process '{item['name']}': {e}")
+            build_and_deploy_portfolio_hub()
         else:
             print("ℹ️ No new unique ideas found. Exiting.")
         sys.exit(0)
