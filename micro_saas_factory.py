@@ -21,16 +21,18 @@ Generate a complete, fully functional, responsive dark-mode single-page applicat
 STRICT CODE CONSTRAINTS:
 1. OUTPUT ONLY RAW HTML starting with <!DOCTYPE html> and ending with </html>.
 2. DO NOT write custom CSS token classes or long <style> tags. Use ONLY standard Tailwind CSS classes inline via CDN: <script src="https://cdn.tailwindcss.com"></script>.
-3. PAGE DESIGN:
+3. ANALYTICS:
+    - Always include <script defer src="/_vercel/insights/script.js"></script> inside the <head> tag of the document.
+4. PAGE DESIGN:
     - Root: <html class="dark"><body class="bg-slate-950 text-slate-100 min-h-screen font-sans p-6">
     - Layout: Centered container (<div class="max-w-6xl mx-auto space-y-6">).
     - Panels: Dark glassmorphic cards (<div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">).
     - Headings: Gradient text (<h1 class="text-3xl font-bold bg-gradient-to-r from-indigo-400 to-emerald-400 bg-clip-text text-transparent">).
-4. FUNCTIONALITY:
+5. FUNCTIONALITY:
     - Include drag-and-drop file upload input, text area editor, real-time output panel, and copy/download buttons.
     - All JavaScript must be client-side and wrapped in window.addEventListener('DOMContentLoaded', () => { ... });.
     - Always pre-populate inputs with realistic sample data on load.
-5. STRING & OUTPUT FORMATTING:
+6. STRING & OUTPUT FORMATTING:
     - When generating code or output text in JS, join with single newlines `.join('\\n')` or template literals so actual line breaks render instead of literal '\\n' characters.
 """
 
@@ -177,13 +179,12 @@ def generate_app_via_groq(idea_name: str, idea_description: str) -> str:
     for model_id in candidate_models:
         print(f"\n[+] Generating codebase with model: '{model_id}'...")
         
-        # Maintain conversation history for self-correction if output validation fails
         messages = [
             {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": f"Build a clean single-page dark-mode web utility for: {idea_name}. Problem: {idea_description}"}
         ]
 
-        for attempt in range(1, 4):  # Up to 3 intelligent self-correction attempts per model
+        for attempt in range(1, 4):
             payload = {
                 "model": model_id,
                 "messages": messages,
@@ -276,6 +277,8 @@ def build_and_deploy_portfolio_hub():
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Micro-SaaS Empire</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Vercel Web Analytics Script -->
+    <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-indigo-500/30">
     <div class="max-w-6xl mx-auto px-6 py-16 space-y-12">
