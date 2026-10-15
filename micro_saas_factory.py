@@ -44,7 +44,8 @@ def load_history() -> set:
     if HISTORY_FILE.exists():
         try:
             with open(HISTORY_FILE, "r", encoding="utf-8") as f:
-                return set(json.load(f))
+                data = json.load(f)
+                return set(data) if isinstance(data, list) else set()
         except Exception:
             pass
     return set()
@@ -111,12 +112,12 @@ def get_active_groq_models(api_key: str) -> list:
 def scrape_hacker_news() -> list:
     ideas = []
     history = load_history()
-    print("[+] Scanning Hacker News (Ask HN / Show HN) for developer tool ideas...")
+    print("[+] Scanning Hacker News for software & developer requests...")
     try:
         top_stories_url = "https://hacker-news.firebaseio.com/v0/askstories.json"
         res = requests.get(top_stories_url, timeout=5)
         if res.status_code == 200:
-            story_ids = res.json()[:20] # Check top 20 Ask HN posts
+            story_ids = res.json()[:30]
             for s_id in story_ids:
                 item_url = f"https://hacker-news.firebaseio.com/v0/item/{s_id}.json"
                 item_res = requests.get(item_url, timeout=3)
@@ -131,24 +132,24 @@ def scrape_hacker_news() -> list:
                                 "description": text[:250] if text else title
                             })
     except Exception as e:
-        print(f"    ⚠️ Hacker News scan notice: {e}")
+        print(f"    ⚠️ Hacker News notice: {e}")
     return ideas
 
 def scrape_reddit_pain_points() -> list:
     subreddits = [
         "SaaS", "SideProject", "webdev", "Entrepreneur", 
         "startups", "programming", "web_design", "indiehackers",
-        "buildinpublic", "nocode", "smallbusiness"
+        "buildinpublic", "nocode", "smallbusiness", "Python", "javascript"
     ]
     ideas = []
-    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) MicroSaaSFactory/2.0"}
+    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) MicroSaaSFactory/2.2"}
     history = load_history()
 
-    print("[+] Scanning top Reddit posts from the last 24 hours...")
+    print("[+] Scanning subreddits with expanded trigger filters...")
     
     for sub in subreddits:
         for time_filter in ["day", "week"]:
-            url = f"https://www.reddit.com/r/{sub}/top.json?limit=30&t={time_filter}"
+            url = f"https://www.reddit.com/r/{sub}/top.json?limit=40&t={time_filter}"
             try:
                 res = requests.get(url, headers=headers, timeout=5)
                 if res.status_code == 200:
@@ -162,11 +163,15 @@ def scrape_reddit_pain_points() -> list:
                         if title.lower() in history:
                             continue
 
+                        # MASSIVELY EXPANDED KEYWORD TRIGGERS
                         trigger_words = [
                             "is there a tool", "looking for an app", "simple utility", 
                             "generator", "converter", "how do i convert", "free tool",
                             "wish there was a", "anyone know a tool", "need a script",
-                            "looking for a simple", "help me automate"
+                            "looking for a simple", "help me automate", "build a",
+                            "mini app", "browser extension", "formatter", "calculator",
+                            "parser", "tracker", "dashboard", "extractor", "editor",
+                            "fast way to", "solution for", "plugin", "utility"
                         ]
 
                         if any(k in combined for k in trigger_words):
@@ -178,7 +183,7 @@ def scrape_reddit_pain_points() -> list:
             except Exception:
                 continue
 
-    # Merge Hacker News ideas into the pool
+    # Merge Hacker News ideas
     hn_ideas = scrape_hacker_news()
     for hni in hn_ideas:
         if hni["name"].lower() not in history:
@@ -195,10 +200,10 @@ def scrape_reddit_pain_points() -> list:
     ]
 
     for fb in fallback_pool:
-        if fb["name"].lower() not in history and len(ideas) < 15:
+        if fb["name"].lower() not in history and len(ideas) < 20:
             ideas.append(fb)
 
-    return ideas[:15]
+    return ideas[:20]
 
 def generate_app_via_groq(idea_name: str, idea_description: str) -> str:
     target_url = clean_url("https://api.groq.com/openai/v1/chat/completions")
@@ -367,7 +372,6 @@ def main():
     if "--auto" in sys.argv:
         print("\n🤖 RUNNING IN CLOUD AUTOMATION MODE (BUILDING TOP 5 IDEAS)...")
         if ideas:
-            # Build up to the top 5 unique ideas per automated run
             target_batch = ideas[:5]
             for item in target_batch:
                 try:
@@ -377,7 +381,7 @@ def main():
                     print(f"❌ Failed to process '{item['name']}': {e}")
             build_and_deploy_portfolio_hub()
         else:
-            print("ℹ️ No new unique ideas found. Exiting.")
+            print("ℹ️ No unique ideas found. Exiting.")
         sys.exit(0)
 
     for idx, item in enumerate(ideas, 1):
